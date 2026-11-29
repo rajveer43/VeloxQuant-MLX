@@ -18,8 +18,8 @@
   <img src="https://img.shields.io/badge/platform-Apple%20Silicon-0078d4?style=flat-square&logo=apple&logoColor=white" alt="Apple Silicon"/>
   <!-- The tests and changelog badges are rewritten on every release by
        scripts/sync_release_badges.py. Keep their literal badge URL patterns. -->
-  <img src="https://img.shields.io/badge/tests-5955%20passing-22c55e?style=flat-square" alt="Tests"/>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-0.96.0-64748b?style=flat-square" alt="Changelog"/></a>
+  <img src="https://img.shields.io/badge/tests-5963%20passing-22c55e?style=flat-square" alt="Tests"/>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-0.96.1-64748b?style=flat-square" alt="Changelog"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License"/></a>
   <a href="https://doi.org/10.5281/zenodo.20647294"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20647294-1f6feb?style=flat-square" alt="DOI"/></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-policy-1f6feb?style=flat-square" alt="Security policy"/></a>

@@ -24,4 +24,4 @@ keywords:
   - apple-silicon
 # Kept in sync with pyproject.toml by python-semantic-release
 # (version_variables in [tool.semantic_release]).
-version: "0.96.0"
+version: "0.96.1"

@@ -599,6 +599,78 @@ window size via `adakv_obs_window` (default 32).
 
 <!-- version list -->
 
+## v0.96.1 (2026-11-29)
+
+### Bug Fixes
+
+- **kitty**: Charge fp16 for single-token key decode, which is stored exactly
+  ([#1017](https://github.com/rajveer43/VeloxQuant-MLX/pull/1017),
+  [`2ffbe9b`](https://github.com/rajveer43/VeloxQuant-MLX/commit/2ffbe9b8af4eb20aef8bc777ba0d80abfd39bd1f))
+
+### Chores
+
+- **seo**: Add search keywords to PyPI metadata, JSON-LD and the README tagline
+  ([#1026](https://github.com/rajveer43/VeloxQuant-MLX/pull/1026),
+  [`fe708eb`](https://github.com/rajveer43/VeloxQuant-MLX/commit/fe708eb173f5bbba1156404afa3a62d63ee9c817))
+
+- **seo**: Redirect the netlify.app host, link PyPI to the site, fill in sitemap and JSON-LD
+  ([#1023](https://github.com/rajveer43/VeloxQuant-MLX/pull/1023),
+  [`b3d9eef`](https://github.com/rajveer43/VeloxQuant-MLX/commit/b3d9eef9f367e0f59a5079738047c4ea20ed8379))
+
+### Documentation
+
+- Add CITATION.cff ([#1014](https://github.com/rajveer43/VeloxQuant-MLX/pull/1014),
+  [`91b197a`](https://github.com/rajveer43/VeloxQuant-MLX/commit/91b197ad3c2758577e69eebccd25d788aeb70214))
+
+- Fix README CI claim and split the PR template for docs-only PRs
+  ([#1015](https://github.com/rajveer43/VeloxQuant-MLX/pull/1015),
+  [`e311f26`](https://github.com/rajveer43/VeloxQuant-MLX/commit/e311f261099b69333f5b38e84ff99ab312b88bfe))
+
+- Keep one canonical description of the release process
+  ([#1012](https://github.com/rajveer43/VeloxQuant-MLX/pull/1012),
+  [`1ecae09`](https://github.com/rajveer43/VeloxQuant-MLX/commit/1ecae09e4fad75b05529c23c1db31987f7ff4b93))
+
+- Link the INITE Atlas listing from the README and landing page
+  ([#1029](https://github.com/rajveer43/VeloxQuant-MLX/pull/1029),
+  [`0e93eae`](https://github.com/rajveer43/VeloxQuant-MLX/commit/0e93eae3312743adbdbd92ff75a2fa7b4ee75a94))
+
+- Link the Startuply profile and good first issues from the README and landing page
+  ([#1027](https://github.com/rajveer43/VeloxQuant-MLX/pull/1027),
+  [`36ae920`](https://github.com/rajveer43/VeloxQuant-MLX/commit/36ae92013d89b902a42a5740fa05ac4c7113de23))
+
+- Use veloxquant.dev as the only docs domain
+  ([#1011](https://github.com/rajveer43/VeloxQuant-MLX/pull/1011),
+  [`0b4d050`](https://github.com/rajveer43/VeloxQuant-MLX/commit/0b4d050de3ac574ecf414c37621164ca3c2627fb))
+
+- **citations**: Fix method count, SnapKV authors/venue, and entry years
+  ([#1010](https://github.com/rajveer43/VeloxQuant-MLX/pull/1010),
+  [`a086889`](https://github.com/rajveer43/VeloxQuant-MLX/commit/a0868893dbf83baa76bcd071d1d6b95865f8c3a0))
+
+- **citations**: Replace SpectralQuant placeholder arXiv link
+  ([#1009](https://github.com/rajveer43/VeloxQuant-MLX/pull/1009),
+  [`04698a4`](https://github.com/rajveer43/VeloxQuant-MLX/commit/04698a4fc34c8154c1d0b8e34909a5675200d7f2))
+
+- **contributing**: Add an AI-assisted contribution policy
+  ([#1013](https://github.com/rajveer43/VeloxQuant-MLX/pull/1013),
+  [`9e97d70`](https://github.com/rajveer43/VeloxQuant-MLX/commit/9e97d7064e4c6e22ce7900342de3cefaf837ac92))
+
+- **notice**: Make NOTICE informational under plain MIT
+  ([#1008](https://github.com/rajveer43/VeloxQuant-MLX/pull/1008),
+  [`3443eeb`](https://github.com/rajveer43/VeloxQuant-MLX/commit/3443eebdad615b566509891d6b21164667613193))
+
+- **readme**: Restructure the README around what it is, at a glance, performance and findings
+  ([#1028](https://github.com/rajveer43/VeloxQuant-MLX/pull/1028),
+  [`f4031f3`](https://github.com/rajveer43/VeloxQuant-MLX/commit/f4031f324f31dc28620eaf7a6235d1639c9c6147))
+
+- **security**: Define supported releases and hotfix delivery
+  ([#1024](https://github.com/rajveer43/VeloxQuant-MLX/pull/1024),
+  [`70a64be`](https://github.com/rajveer43/VeloxQuant-MLX/commit/70a64be40c091793306643accaa2610419bf131a))
+
+- **security**: Define UI server and artifact scope
+  ([#1025](https://github.com/rajveer43/VeloxQuant-MLX/pull/1025),
+  [`014a59d`](https://github.com/rajveer43/VeloxQuant-MLX/commit/014a59dc6de81f50bc06b3315a5d98c57e2fc1e0))
+
+
 ## v0.96.0 (2026-11-22)
 
 ### Bug Fixes
