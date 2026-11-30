@@ -169,6 +169,12 @@ prefix_cache.generate(model, tokenizer, prompt, model_key="llama-3.2-3b-instruct
 This has an equivalent, not worse, risk profile to `mlx_lm.server`'s own `model_key` (a plain path tuple, not a content hash) — swapping weights at the same path between calls can serve a stale cache either way.
 :::
 
+:::warning Saving a prompt cache to disk is not supported
+`mlx_lm.models.cache.save_prompt_cache` does not refuse a VeloxQuant cache — it writes a `.safetensors` file — but `load_prompt_cache` can never read it back. It resolves each saved class name in mlx_lm's own namespace, so it raises `KeyError: 'KittyKVCache'` (or the class of whichever method you used; this includes `turboquant_rvq`). Rebuilding a cache directly with `type(cache).from_state(cache.state)` is not a workaround either: for most methods it skips `__init__`, so the first `update_and_fetch` fails with an `AttributeError`, and for some (`rocketkv`, `snapkv`) a restored cache reports `offset == 0`. Treat any file written by `save_prompt_cache` from a VeloxQuant cache as unusable.
+
+This does **not** affect in-process reuse: `mlx_lm.server` and [`PrefixCache`](#pattern-4--prefixcache-multi-call-prefix-reuse) copy caches with `copy.deepcopy` and `trim()` rather than going through save/load. To avoid re-prefilling across process restarts, re-run the prefill; persisting a compressed cache is tracked in [#1033](https://github.com/rajveer43/VeloxQuant-MLX/issues/1033).
+:::
+
 ## Streaming generation
 
 VeloxQuant-MLX caches work transparently with mlx_lm's streaming API:
