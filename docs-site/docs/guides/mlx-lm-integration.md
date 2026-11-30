@@ -169,6 +169,36 @@ prefix_cache.generate(model, tokenizer, prompt, model_key="llama-3.2-3b-instruct
 This has an equivalent, not worse, risk profile to `mlx_lm.server`'s own `model_key` (a plain path tuple, not a content hash) — swapping weights at the same path between calls can serve a stale cache either way.
 :::
 
+## Saving and loading a prompt cache
+
+To skip a long prefill across process restarts, save the per-layer cache list to disk and load it back with VeloxQuant's own functions:
+
+```python
+import veloxquant_mlx as vq
+
+caches = vq.KVCacheBuilder.for_model(model, config)
+model(prompt_tokens, cache=caches)                   # prefill
+vq.save_prompt_cache("prefix.safetensors", caches, metadata={"model": "llama-3.2-3b"})
+
+# ... later, possibly in a new process (same model weights):
+caches = vq.load_prompt_cache("prefix.safetensors")
+model(next_tokens, cache=caches)                     # continues exactly where it stopped
+```
+
+A loaded cache continues exactly where the saved one stopped: the next `update_and_fetch` returns the same K/V, and byte counters, eviction scores, running statistics and the `trim()` history carry over. Layers that share a cross-layer coordinator (`xquant`, `minicache`, `xkv`, ...) are restored still sharing one. Plain mlx_lm caches in a hybrid model's list (`KVCache`, `RotatingKVCache`, ...) are saved and restored too.
+
+:::warning Use VeloxQuant's functions, not mlx_lm's
+`mlx_lm.models.cache.save_prompt_cache` happily writes a VeloxQuant cache, but `load_prompt_cache` can never read it back: it stores only `cache.state` and the class name, then looks the name up in mlx_lm's own namespace (`KeyError: 'KittyKVCache'`). The file has no config to rebuild a quantized cache from, so this cannot be fixed on the mlx_lm side. Files written by `veloxquant_mlx.save_prompt_cache` are not readable by `mlx_lm.load_prompt_cache`, and vice versa.
+:::
+
+Details worth knowing:
+
+- **Safe to load.** The file is plain safetensors plus a JSON schema, with no pickle. Loading only instantiates the known VeloxQuant and mlx_lm cache classes.
+- **Fails at save, not at load.** If a cache holds state that cannot be saved (a live callback, a reference cycle, ...), `save_prompt_cache` raises `PromptCacheNotSupportedError` and writes nothing. A file from another tool, or from a newer format version, raises `PromptCacheFormatError` on load.
+- **`palu`** restores every stored value exactly, but its own matmul chooses a kernel from array strides, which MLX does not expose, so the first step after loading can differ by one fp16 ulp. All other `update_and_fetch` methods continue bit-identically (the test suite checks each one).
+- **Standalone methods** (`turboquant_prod`, `turboquant_mse`, `polar`, `qjl`, `spectral`) do not implement `update_and_fetch` and are not covered by the save/load tests.
+- **`mlx_lm.server`** and [`PrefixCache`](#pattern-4--prefixcache-multi-call-prefix-reuse) reuse caches in memory with `copy.deepcopy` and `trim()`, not save/load, so they are unaffected either way.
+
 ## Streaming generation
 
 VeloxQuant-MLX caches work transparently with mlx_lm's streaming API:
