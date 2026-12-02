@@ -189,6 +189,8 @@ A loaded cache continues exactly where the saved one stopped: the next `update_a
 
 :::warning Use VeloxQuant's functions, not mlx_lm's
 `mlx_lm.models.cache.save_prompt_cache` happily writes a VeloxQuant cache, but `load_prompt_cache` can never read it back: it stores only `cache.state` and the class name, then looks the name up in mlx_lm's own namespace (`KeyError: 'KittyKVCache'`). The file has no config to rebuild a quantized cache from, so this cannot be fixed on the mlx_lm side. Files written by `veloxquant_mlx.save_prompt_cache` are not readable by `mlx_lm.load_prompt_cache`, and vice versa.
+
+If you already have a file written by mlx_lm's `save_prompt_cache` from a VeloxQuant cache, neither loader can read it (VeloxQuant's raises `PromptCacheFormatError`): re-run the prefill and save it with `vq.save_prompt_cache`. Rebuilding a cache by hand with `type(cache).from_state(cache.state)` is not a workaround either. For `turboquant_rvq` it raises a `TypeError`, and for `kitty`, `kivi`, `rocketkv` and `snapkv` the first `update_and_fetch` fails with an `AttributeError`.
 :::
 
 Details worth knowing:
