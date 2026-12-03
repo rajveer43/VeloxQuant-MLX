@@ -45,6 +45,8 @@ We will also distinguish between what the original KIVI paper demonstrates and w
 
 That distinction matters because **a cache that contains quantized values is not necessarily a cache that occupies less memory.**
 
+{/* truncate */}
+
 ## What did we actually discover?
 
 Before getting into the implementation, here are the most important results from our experiments.
@@ -62,7 +64,7 @@ The results support several important conclusions:
 
 That last point deserves particular attention.
 
-<text>Our implementation currently reproduces KIVI's quantization effect for studying model quality. It does not yet store the cache in a genuinely packed 2-bit format.</text>
+> Our implementation currently reproduces KIVI's quantization effect for studying model quality. It does not yet store the cache in a genuinely packed 2-bit format.
 
 For example, a compression estimate of 4.2× does not mean that the cache currently occupies one-fourth of its original memory. It means that a future packed representation could theoretically require approximately that amount of storage under the assumptions used by the estimate.
 
@@ -103,36 +105,13 @@ Instead, transformer implementations keep previously calculated keys and values 
 
 This stored history is called the **KV cache**.
 
-<box gap={2}>
-  **A simplified view of generation**
-  <list connector="solid" marker="number" gap={2}>
-    <list-item>
-      **Process the prompt**
+**A simplified view of generation**
 
-      The model calculates keys and values for the input tokens and stores them.
-    </list-item>
-    <list-item>
-      **Generate the next token**
-
-      The model calculates the new token's representations and compares its query with the cached keys.
-    </list-item>
-    <list-item>
-      **Reuse previous information**
-
-      The model reads the corresponding cached values and combines them using attention.
-    </list-item>
-    <list-item>
-      **Extend the cache**
-
-      The newly calculated keys and values are added to the existing cache.
-    </list-item>
-    <list-item>
-      **Repeat**
-
-      This process continues until the model finishes generating its response.
-    </list-item>
-  </list>
-</box>
+1. **Process the prompt**: The model calculates keys and values for the input tokens and stores them.
+2. **Generate the next token**: The model calculates the new token's representations and compares its query with the cached keys.
+3. **Reuse previous information**: The model reads the corresponding cached values and combines them using attention.
+4. **Extend the cache**: The newly calculated keys and values are added to the existing cache.
+5. **Repeat**: This process continues until the model finishes generating its response.
 
 The benefit is straightforward: the model does not need to recalculate the entire history every time it generates another token.
 
@@ -144,21 +123,21 @@ The memory requirement depends on the model architecture and the number of token
 
 We can calculate the approximate memory requirement using:
 
-\[
+$$
 M_{\text{KV}} =
 2 \times L \times H_{\text{kv}} \times D \times n \times w
-\]
+$$
 
 Let's understand each variable.
 
 | Variable | Meaning |
 |---|---|
-| \(2\) | Accounts for both keys and values |
-| \(L\) | Number of transformer attention layers |
-| \(H_{\text{kv}}\) | Number of key/value heads in each layer |
-| \(D\) | Number of values in each head |
-| \(n\) | Number of cached tokens |
-| \(w\) | Bytes used to store each number |
+| $2$ | Accounts for both keys and values |
+| $L$ | Number of transformer attention layers |
+| $H_{\text{kv}}$ | Number of key/value heads in each layer |
+| $D$ | Number of values in each head |
+| $n$ | Number of cached tokens |
+| $w$ | Bytes used to store each number |
 
 For FP16, each number occupies 2 bytes because it uses 16 bits.
 
@@ -171,10 +150,10 @@ Consider a model with the following architecture, similar to Qwen3-8B:
 
 The memory required for a single token is:
 
-\[
+$$
 2 \times 36 \times 8 \times 128 \times 2
 =147{,}456\text{ bytes}
-\]
+$$
 
 That means every additional token adds approximately 144 KiB to the KV cache.
 
@@ -213,37 +192,37 @@ Imagine reading a paragraph and answering a question about it. You do not give e
 
 Attention works in a similar way.
 
-For a particular token, the model generates a query vector \(q\). It compares that query with the keys of previously processed tokens.
+For a particular token, the model generates a query vector $q$. It compares that query with the keys of previously processed tokens.
 
 The comparison produces an attention score:
 
-\[
+$$
 \ell_i = \frac{q \cdot k_i}{\sqrt{D}}
-\]
+$$
 
 Here:
 
-- \(q\) is the query vector for the current token.
-- \(k_i\) is the key vector belonging to an earlier token.
-- \(D\) is the dimension of the vector.
-- \(\ell_i\) represents how relevant token \(i\) is to the current query.
+- $q$ is the query vector for the current token.
+- $k_i$ is the key vector belonging to an earlier token.
+- $D$ is the dimension of the vector.
+- $\ell_i$ represents how relevant token $i$ is to the current query.
 
 The model then converts these scores into attention weights using softmax:
 
-\[
+$$
 \alpha_i =
 \frac{e^{\ell_i}}{\sum_j e^{\ell_j}}
-\]
+$$
 
 These weights determine how much information the model retrieves from each token.
 
 Finally, the model combines the corresponding value vectors:
 
-\[
+$$
 o = \sum_i \alpha_i v_i
-\]
+$$
 
-Here, \(o\) is the attention output.
+Here, $o$ is the attention output.
 
 The important distinction is:
 
@@ -393,48 +372,48 @@ Instead of trying to preserve every original number exactly, it creates a small 
 
 Let's work through the mathematics.
 
-Suppose we have a group containing \(g\) numbers:
+Suppose we have a group containing $g$ numbers:
 
-\[
+$$
 x=(x_1,x_2,\ldots,x_g)
-\]
+$$
 
-We want to represent these numbers using \(b\) bits.
+We want to represent these numbers using $b$ bits.
 
 The first step is to find the smallest and largest values:
 
-\[
+$$
 z=\min_i x_i
-\]
+$$
 
-\[
+$$
 s=\frac{\max_i x_i-\min_i x_i}{2^b-1}
-\]
+$$
 
 The two quantities have specific purposes:
 
-- \(z\) is the starting point of the quantization grid, also called the zero point.
-- \(s\) is the distance between consecutive representable values, also called the scale.
+- $z$ is the starting point of the quantization grid, also called the zero point.
+- $s$ is the distance between consecutive representable values, also called the scale.
 
-Why divide by \(2^b-1\)?
+Why divide by $2^b-1$?
 
-Because \(b\) bits provide \(2^b\) possible codes. If we want to include both the minimum and maximum as representable values, there must be \(2^b-1\) intervals between them.
+Because $b$ bits provide $2^b$ possible codes. If we want to include both the minimum and maximum as representable values, there must be $2^b-1$ intervals between them.
 
 We can then convert each original value into an integer code:
 
-\[
+$$
 c_i=
 \operatorname{round}
 \left(\frac{x_i-z}{s}\right)
-\]
+$$
 
 Finally, we reconstruct the approximate value:
 
-\[
+$$
 \hat{x}_i=c_i s+z
-\]
+$$
 
-The reconstructed value \(\hat{x}_i\) is the closest value available on the quantization grid, subject to the rounding rule.
+The reconstructed value $\hat{x}_i$ is the closest value available on the quantization grid, subject to the rounding rule.
 
 ### An intuitive way to understand this
 
@@ -456,9 +435,9 @@ This is the fundamental trade-off in quantization.
 
 Let's use four numbers:
 
-\[
+$$
 x=(0.10,\;0.90,\;-0.30,\;0.55)
-\]
+$$
 
 We want to quantize them using 2 bits.
 
@@ -470,21 +449,21 @@ The smallest value is -0.30, and the largest is 0.90.
 
 Therefore:
 
-\[
+$$
 z=-0.30
-\]
+$$
 
-\[
+$$
 s=\frac{0.90-(-0.30)}{3}
 =\frac{1.20}{3}
 =0.40
-\]
+$$
 
 Our quantization grid now contains four values:
 
-\[
+$$
 -0.30,\quad 0.10,\quad 0.50,\quad 0.90
-\]
+$$
 
 **Step 2: Map each original number to a code.**
 
@@ -492,18 +471,18 @@ For every number, we calculate its position on the grid and round it to the near
 
 For example, consider 0.55:
 
-\[
+$$
 \frac{0.55-(-0.30)}{0.40}
 =2.125
-\]
+$$
 
 The nearest integer is 2.
 
 Its reconstructed value becomes:
 
-\[
+$$
 \hat{x}=2(0.40)-0.30=0.50
-\]
+$$
 
 We repeat this for all four numbers.
 
@@ -520,17 +499,17 @@ Three values are represented exactly. Only 0.55 changes, becoming 0.50.
 
 The error for that value is:
 
-\[
+$$
 0.50-0.55=-0.05
-\]
+$$
 
 The mean squared error across all four values is:
 
-\[
+$$
 \text{MSE}
 =\frac{0^2+0^2+0^2+(-0.05)^2}{4}
 =0.000625
-\]
+$$
 
 This is a small example, but it demonstrates the basic mechanism behind KIVI.
 
@@ -548,17 +527,17 @@ What happens if every value in a group is identical?
 
 In that situation:
 
-\[
+$$
 \max(x)-\min(x)=0
-\]
+$$
 
 The scale becomes zero, which would cause division by zero during quantization.
 
 To avoid this, the implementation applies a minimum scale of:
 
-\[
+$$
 10^{-8}
-\]
+$$
 
 This ensures that the operation remains numerically safe even when a group has no variation.
 
@@ -576,25 +555,25 @@ Let's examine this from two perspectives: the mathematical error bound and the a
 
 Remember that quantization moves every number to its nearest available grid point.
 
-The distance between two adjacent grid points is \(s\).
+The distance between two adjacent grid points is $s$.
 
 Because we round to the nearest point, the reconstructed value cannot be more than half a grid interval away from the original value.
 
 Therefore:
 
-\[
+$$
 |\hat{x}_i-x_i|
 \leq \frac{s}{2}
-\]
+$$
 
-Substituting the definition of \(s\):
+Substituting the definition of $s$:
 
-\[
+$$
 |\hat{x}_i-x_i|
 \leq
 \frac{\max(x)-\min(x)}
 {2(2^b-1)}
-\]
+$$
 
 This equation tells us something important.
 
@@ -622,31 +601,31 @@ The maximum error tells us the worst possible situation. But most values will no
 
 If values are distributed approximately randomly between two neighboring grid points, the rounding error can be modelled as approximately uniform over:
 
-\[
+$$
 [-s/2,s/2]
-\]
+$$
 
 The mean squared error of a uniform distribution over this interval is:
 
-\[
+$$
 \frac{s^2}{12}
-\]
+$$
 
 There is one additional detail in KIVI.
 
 The smallest and largest values in every group are represented exactly because the grid is constructed using them.
 
-If a group contains \(g\) values, two of those values have zero reconstruction error.
+If a group contains $g$ values, two of those values have zero reconstruction error.
 
 This gives us the following approximation:
 
-\[
+$$
 \mathbb{E}[(\hat{x}-x)^2]
 \approx
 \frac{g-2}{g}\cdot\frac{s^2}{12}
-\]
+$$
 
-Here, \(g\) is the group size and \(\mathbb{E}\) represents the average over many values.
+Here, $g$ is the group size and $\mathbb{E}$ represents the average over many values.
 
 This is an approximation rather than an exact guarantee. It assumes that the remaining values are distributed roughly randomly between quantization levels.
 
@@ -658,13 +637,13 @@ We generated both uniform and Gaussian data, passed the groups through the same 
 
 The results are:
 
-| Group size | Predicted \((g-2)/g\) | Uniform, 2-bit | Gaussian, 2-bit | Gaussian, 4-bit |
+| Group size | Predicted $(g-2)/g$ | Uniform, 2-bit | Gaussian, 2-bit | Gaussian, 4-bit |
 |---:|---:|---:|---:|---:|
 | 8 | 0.750 | 0.751 | 0.759 | 0.752 |
 | 32 | 0.938 | 0.935 | 0.948 | 0.939 |
 | 128 | 0.984 | 0.983 | 0.990 | 0.985 |
 
-The reported values are the measured mean squared errors divided by \(s^2/12\).
+The reported values are the measured mean squared errors divided by $s^2/12$.
 
 The theoretical approximation is close to the measurements in all three group sizes.
 
@@ -700,25 +679,25 @@ But a language model does not care about individual reconstruction error in isol
 
 Suppose a key element is reconstructed with an error:
 
-\[
+$$
 e_{ij}=\hat{k}_{ij}-k_{ij}
-\]
+$$
 
 Here:
 
-- \(i\) identifies the token.
-- \(j\) identifies the channel.
+- $i$ identifies the token.
+- $j$ identifies the channel.
 
 The attention score depends on the dot product between the query and the key.
 
 Consequently, the change in the attention score is:
 
-\[
+$$
 \Delta\ell_i
 =
 \frac{1}{\sqrt{D}}
 \sum_{j=1}^{D}q_j e_{ij}
-\]
+$$
 
 In simple terms, every key reconstruction error is multiplied by the corresponding query value and contributes to the final attention-score error.
 
@@ -728,15 +707,15 @@ An error in a channel that the query barely uses may have little effect. An erro
 
 If we approximately treat the errors as independent and zero-mean, the variance of the attention-score change becomes:
 
-\[
+$$
 \operatorname{Var}(\Delta\ell_i)
 \approx
 \frac{1}{D}
 \sum_{j=1}^{D}
 q_j^2\frac{s_{ij}^2}{12}
-\]
+$$
 
-Here, \(s_{ij}\) represents the scale associated with the quantization group containing that element.
+Here, $s_{ij}$ represents the scale associated with the quantization group containing that element.
 
 This equation connects the grouping decision directly to attention quality.
 
@@ -746,20 +725,20 @@ There is another complication.
 
 Attention uses softmax to convert scores into weights. Softmax involves exponentiation, which can amplify score differences.
 
-If every attention score changes by at most \(\varepsilon\), then the ratio between a reconstructed attention weight and its original weight satisfies:
+If every attention score changes by at most $\varepsilon$, then the ratio between a reconstructed attention weight and its original weight satisfies:
 
-\[
+$$
 e^{-2\varepsilon}
 \leq
 \frac{\hat{\alpha}_i}{\alpha_i}
 \leq
 e^{2\varepsilon}
-\]
+$$
 
 For example:
 
-- If \(\varepsilon=0.1\), the ratio can change by approximately 22% in the worst direction.
-- If \(\varepsilon=1\), the ratio can change by a factor of more than 7.
+- If $\varepsilon=0.1$, the ratio can change by approximately 22% in the worst direction.
+- If $\varepsilon=1$, the ratio can change by a factor of more than 7.
 
 This explains why quantization errors that look small numerically can still matter to a language model.
 
@@ -891,9 +870,9 @@ We compared per-channel and per-token grouping using keys and values collected f
 
 The metric was relative reconstruction error:
 
-\[
+$$
 \frac{\|\hat{X}-X\|}{\|X\|}
-\]
+$$
 
 A value of zero would mean perfect reconstruction. Smaller values indicate less information loss.
 
@@ -928,9 +907,9 @@ A quantization method can reconstruct individual values accurately without neces
 
 Remember the attention equation:
 
-\[
+$$
 o=\sum_i\alpha_i v_i
-\]
+$$
 
 The model does not use every value vector equally.
 
@@ -1026,20 +1005,20 @@ This controls how many elements are grouped together during quantization.
 
 The quantization boundary is calculated using:
 
-\[
+$$
 n_q=
 \left\lfloor
 \frac{\max(0,n-R)}{g}
 \right\rfloor
 \times g
-\]
+$$
 
 Where:
 
-- \(n\) is the total number of tokens in the cache.
-- \(R\) is the residual window length.
-- \(g\) is the group size.
-- \(n_q\) is the quantization frontier.
+- $n$ is the total number of tokens in the cache.
+- $R$ is the residual window length.
+- $g$ is the group size.
+- $n_q$ is the quantization frontier.
 - The floor operation rounds down to the nearest whole number.
 
 The frontier tells us how many tokens at the beginning of the cache have already been quantized.
@@ -1612,9 +1591,9 @@ The floating-point detail is particularly important.
 
 Consider the reconstruction:
 
-\[
+$$
 \hat{x}=c\times s+z
-\]
+$$
 
 If the compiler combines multiplication and addition into one fused operation, it may produce a slightly different result because the intermediate rounding behaviour changes.
 
@@ -1699,25 +1678,25 @@ Each therefore requires 16 bits.
 
 Together, the two parameters require 32 bits per group.
 
-If a group contains \(g\) values, the parameter overhead per value is:
+If a group contains $g$ values, the parameter overhead per value is:
 
-\[
+$$
 \frac{32}{g}
-\]
+$$
 
 The total number of bits required per quantized element becomes:
 
-\[
+$$
 \text{bits per element}
 =
 b+\frac{32}{g}
-\]
+$$
 
 For KIVI's default group size of 32:
 
-\[
+$$
 \text{bits per element}=b+1
-\]
+$$
 
 This gives us:
 
@@ -1735,9 +1714,9 @@ That means the effective representation requires 3 bits per element, not 2.
 
 The maximum theoretical ratio against FP16 is therefore:
 
-\[
+$$
 \frac{16}{3}=5.33
-\]
+$$
 
 This assumes every token is quantized and does not account for additional alignment or implementation overhead in a real storage format.
 
@@ -1751,18 +1730,18 @@ We must also account for the unquantized tail.
 
 Let:
 
-- \(n\) be the total number of tokens.
-- \(n_q\) be the number of quantized tokens.
-- \(b\) be the quantization bit width.
-- \(g\) be the group size.
+- $n$ be the total number of tokens.
+- $n_q$ be the number of quantized tokens.
+- $b$ be the quantization bit width.
+- $g$ be the group size.
 
 The estimated compression ratio is:
 
-\[
+$$
 r(n)=
 \frac{16n}
 {n_q\left(b+\frac{32}{g}\right)+16(n-n_q)}
-\]
+$$
 
 The numerator represents the original FP16 storage requirement.
 
@@ -1781,16 +1760,16 @@ Let's calculate the estimated compression ratio for:
 
 The quantization frontier is:
 
-\[
+$$
 n_q=
 \left\lfloor
 \frac{2048-128}{32}
 \right\rfloor\times32
-\]
+$$
 
-\[
+$$
 n_q=1920
-\]
+$$
 
 The remaining 128 tokens stay in FP16.
 
@@ -1798,20 +1777,20 @@ At 2-bit precision with a group size of 32, each quantized element requires an e
 
 Therefore:
 
-\[
+$$
 r=
 \frac{16\times2048}
 {1920\times3+128\times16}
-\]
+$$
 
-\[
+$$
 r=
 \frac{32768}{7808}
-\]
+$$
 
-\[
+$$
 r\approx4.197
-\]
+$$
 
 The cache reports approximately 4.20×.
 
@@ -2266,9 +2245,9 @@ Here are the main differences.
 | Stored representation | Packed low-bit codes, plus zero points and scales | Reconstructed FP16 values |
 | Attention computation | Custom CUDA routine that dequantizes while performing attention | Standard attention using FP16 tensors |
 | Prompt processing | Exact keys and values are passed to the next layers while only the quantized cache is retained | Attention can already see rounded values for older prompt tokens |
-| When keys are quantized | When the key buffer reaches the residual threshold, the eligible block is quantized | Whole groups of \(g\) tokens are quantized after becoming older than the residual window |
-| Exact key tail | Between 0 and \(R-1\) tokens, averaging approximately \(R/2\) | Between \(R\) and \(R+g-1\) tokens |
-| Exact value tail | The newest \(R\) tokens | Same frontier as keys: between \(R\) and \(R+g-1\) tokens |
+| When keys are quantized | When the key buffer reaches the residual threshold, the eligible block is quantized | Whole groups of $g$ tokens are quantized after becoming older than the residual window |
+| Exact key tail | Between 0 and $R-1$ tokens, averaging approximately $R/2$ | Between $R$ and $R+g-1$ tokens |
+| Exact value tail | The newest $R$ tokens | Same frontier as keys: between $R$ and $R+g-1$ tokens |
 | Zero-point and scale precision | No explicit statement found in the paper | Computed in FP32; storage estimate assumes FP16 metadata |
 
 ### Why does prompt processing matter?
@@ -2332,9 +2311,9 @@ The observed reconstruction error stays within the theoretical half-step bound.
 
 The average error on synthetic data also closely matches the approximation:
 
-\[
+$$
 \frac{g-2}{g}\cdot\frac{s^2}{12}
-\]
+$$
 
 **2. Keys have more uneven channel distributions in the models we tested.**
 
