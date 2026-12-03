@@ -64,7 +64,7 @@ The results support several important conclusions:
 
 That last point deserves particular attention.
 
-> Our implementation currently reproduces KIVI's quantization effect for studying model quality. It does not yet store the cache in a genuinely packed 2-bit format.
+> Our implementation applies KIVI's quantizer and grouping scheme to study its effect on model quality, with some differences in timing from the paper (see Section 13). It does not yet store the cache in a packed low-bit format, so it does not reduce KV-cache memory.
 
 For example, a compression estimate of 4.2× does not mean that the cache currently occupies one-fourth of its original memory. It means that a future packed representation could theoretically require approximately that amount of storage under the assumptions used by the estimate.
 
