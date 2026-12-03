@@ -8,6 +8,20 @@ one-line-per-entry summary instead, see [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ### Added
 
+**Opt-in packed storage for KIVI** — `KVCacheConfig(method="kivi",
+kivi_packed_storage=True)` selects `KIVIPackedKVCache`, which keeps aged-out
+keys and values as bit-packed codes plus each group's min and max, instead of
+writing rounded fp16 back. Output is bit-identical to `KIVIKVCache`. A new
+Metal kernel (`veloxquant_mlx/metal/_kivi_packed_decode.py`) rebuilds the full
+K/V on each fetch, with a pure-MLX fallback. Measured on Apple M4 (24 GB),
+8,192-token prompt plus 64 decode tokens, medians of 3 runs:
+`Qwen3-4B-4bit` at b=4 holds 394 MB of cache against 1246 MB, peak above
+weights 1085 MB against 1776 MB, decode 5.1 against 8.3 tok/s; at b=2, 245 MB,
+916 MB, and 7.7 against 12.8 tok/s. `Llama-3.2-1B-Instruct-4bit` at b=4: 88 MB
+against 277 MB, 603 MB against 932 MB, 20.8 against 38.4 tok/s. It is a
+memory-for-speed trade; the default is unchanged. Not batchable. Benchmark:
+`benchmark_scripts/benchmark_kivi_packed.py`.
+
 **`rvq_unpack_decode` Metal kernel for the packed `turboquant_rvq` key cache** —
 `TurboQuantRVQKVCache` stores keys as two bit-packed uint32 index streams, but
 `_dequantize_range` re-decoded the whole cached history on every fetch with

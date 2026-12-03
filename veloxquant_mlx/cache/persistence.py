@@ -56,10 +56,10 @@ class PromptCacheFormatError(ValueError):
 # ---------------------------------------------------------------------------
 def _velox_cache_classes() -> dict[str, type]:
     """``class name -> class`` for every cache class the factory can build."""
-    from veloxquant_mlx.cache.base import _CACHE_CLASS_BY_METHOD
+    from veloxquant_mlx.cache.base import _CACHE_CLASS_BY_METHOD, _CACHE_CLASS_VARIANTS
 
     out: dict[str, type] = {}
-    for module_name, class_name in _CACHE_CLASS_BY_METHOD.values():
+    for module_name, class_name in (*_CACHE_CLASS_BY_METHOD.values(), *_CACHE_CLASS_VARIANTS):
         out[class_name] = getattr(importlib.import_module(module_name), class_name)
     return out
 

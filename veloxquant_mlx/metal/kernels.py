@@ -6,6 +6,7 @@ Kernels are organized into focused submodules:
   _scalar_quant  — TurboQuant scalar quantize/dequantize + fused Hadamard
   _scalar_attend — Fused group-affine (KIVI-style) decode + attention,
                    plus a cross-layer batched dispatch variant (#307 pt. 1)
+  _kivi_packed_decode — Fused packed-KIVI K/V decode (unpack + rescale + tail copy)
   _kivi_quant    — Fused KIVI asymmetric group quantize+dequantize round-trip
   _qjl           — QJL encode and inner product
   _rvq_attend    — Fused RVQ decode + attention
@@ -48,6 +49,9 @@ from veloxquant_mlx.metal._h2o_evict import (
 )
 from veloxquant_mlx.metal._keyformer_evict import (
     keyformer_fused_evict,
+)
+from veloxquant_mlx.metal._kivi_packed_decode import (
+    kivi_packed_decode,
 )
 from veloxquant_mlx.metal._kivi_quant import (
     kivi_group_quant_dequant,
@@ -125,6 +129,7 @@ __all__ = [
     "scalar_fused_decode_attend",
     "scalar_fused_decode_attend_batched",
     "kivi_group_quant_dequant",
+    "kivi_packed_decode",
     "qjl_encode",
     "qjl_inner_product",
     "turboquant_fused_rvq_decode_attend",
