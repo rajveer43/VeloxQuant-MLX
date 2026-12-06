@@ -613,6 +613,49 @@ window size via `adakv_obs_window` (default 32).
 
 <!-- version list -->
 
+## v0.97.0 (2026-12-06)
+
+### Bug Fixes
+
+- **blog**: Use $ math delimiters in KIVI post so the docs build passes
+  ([#1043](https://github.com/rajveer43/VeloxQuant-MLX/pull/1043),
+  [`b951f6c`](https://github.com/rajveer43/VeloxQuant-MLX/commit/b951f6c7119b42bb9bd8240d4d1da2e49c58abf5))
+
+- **cache**: Roll back byte counters on trim() for cachegen, minicache, xquant (#1032)
+  ([#1034](https://github.com/rajveer43/VeloxQuant-MLX/pull/1034),
+  [`77ee1a6`](https://github.com/rajveer43/VeloxQuant-MLX/commit/77ee1a6a1674b0192cfd7f72350d6c42c039008f))
+
+### Chores
+
+- **landing**: Switch Plausible analytics to new site ID
+  ([#1037](https://github.com/rajveer43/VeloxQuant-MLX/pull/1037),
+  [`1e6d021`](https://github.com/rajveer43/VeloxQuant-MLX/commit/1e6d0214a162cd4a6995390db46dd54b99fbb727))
+
+### Documentation
+
+- **blog**: Add end-to-end KIVI walkthrough with LaTeX rendering
+  ([#1043](https://github.com/rajveer43/VeloxQuant-MLX/pull/1043),
+  [`b951f6c`](https://github.com/rajveer43/VeloxQuant-MLX/commit/b951f6c7119b42bb9bd8240d4d1da2e49c58abf5))
+
+- **blog**: Clarify what the KIVI implementation reproduces
+  ([#1043](https://github.com/rajveer43/VeloxQuant-MLX/pull/1043),
+  [`b951f6c`](https://github.com/rajveer43/VeloxQuant-MLX/commit/b951f6c7119b42bb9bd8240d4d1da2e49c58abf5))
+
+- **mlx-lm-integration**: State that save_prompt_cache output from VeloxQuant caches cannot be
+  loaded (#1033) ([#1035](https://github.com/rajveer43/VeloxQuant-MLX/pull/1035),
+  [`4c0ad8c`](https://github.com/rajveer43/VeloxQuant-MLX/commit/4c0ad8c03cb5c77ece6c97832e17be7e93d94bbf))
+
+### Features
+
+- **cache**: Add opt-in packed storage for KIVI
+  ([#1050](https://github.com/rajveer43/VeloxQuant-MLX/pull/1050),
+  [`b694859`](https://github.com/rajveer43/VeloxQuant-MLX/commit/b6948591361dbb15e390b7423c6f15a7ca49284d))
+
+- **cache**: Save/load prompt caches that actually round-trip (#1033)
+  ([#1036](https://github.com/rajveer43/VeloxQuant-MLX/pull/1036),
+  [`8e2c023`](https://github.com/rajveer43/VeloxQuant-MLX/commit/8e2c023c3eeac338c4b136ee217a24c7cb2eb020))
+
+
 ## v0.96.1 (2026-11-29)
 
 ### Bug Fixes
