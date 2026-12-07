@@ -48,6 +48,7 @@ from typing import Any
 import mlx.core as mx
 from mlx_lm.models.cache import KVCache as _MLXKVCache
 
+from veloxquant_mlx.cache._trim_ledger import TrimLedger
 from veloxquant_mlx.cache.xquant_coordinator import XQuantCoordinator
 from veloxquant_mlx.quantizers.xquant import (
     GroupParams,
@@ -102,6 +103,7 @@ class XQuantKVCache(_MLXKVCache):
         self._reuse_param_bytes: int = 0
         self._fp16_key_bytes: int = 0
         self._fp16_value_bytes: int = 0
+        self._ledger = TrimLedger()
 
     # ------------------------------------------------------------------
     # Anchor / reuse quantization (batched across (B, H))
@@ -151,6 +153,7 @@ class XQuantKVCache(_MLXKVCache):
         """Anchor: group-quantize K/V and publish codes to the coordinator. Reuse: fetch the paired anchor's codes and fit this layer's own scale/zero (+ optional residual)."""
         B, H, S, D = keys.shape
         tok_start = self._token_offset
+        before = self._counters()
 
         if self._role == "anchor":
             k_out, k_codes = self._quantize_anchor(keys, out_dtype=keys.dtype)
@@ -181,7 +184,32 @@ class XQuantKVCache(_MLXKVCache):
                 self._account_reuse(B, H, S, D)
 
         self._token_offset += S
+        self._ledger.record(S, tuple(a - b for a, b in zip(self._counters(), before, strict=True)))
         return super().update_and_fetch(k_out, v_out)
+
+    def _counters(self) -> tuple[int, ...]:
+        return (
+            self._compressed_key_bytes,
+            self._compressed_value_bytes,
+            self._reuse_param_bytes,
+            self._fp16_key_bytes,
+            self._fp16_value_bytes,
+        )
+
+    def trim(self, n: int) -> int:
+        """Drop the last ``n`` tokens, roll the byte counters back with them,
+        and rewind the token cursor used to key the coordinator (#1032). Exact
+        on update boundaries; pro rata inside an update (see :class:`TrimLedger`)."""
+        trimmed = super().trim(n)
+        if trimmed:
+            gone = self._ledger.pop(trimmed, 5)
+            self._compressed_key_bytes = max(0, self._compressed_key_bytes - gone[0])
+            self._compressed_value_bytes = max(0, self._compressed_value_bytes - gone[1])
+            self._reuse_param_bytes = max(0, self._reuse_param_bytes - gone[2])
+            self._fp16_key_bytes = max(0, self._fp16_key_bytes - gone[3])
+            self._fp16_value_bytes = max(0, self._fp16_value_bytes - gone[4])
+            self._token_offset = max(0, self._token_offset - trimmed)
+        return trimmed
 
     # ------------------------------------------------------------------
     # Byte accounting

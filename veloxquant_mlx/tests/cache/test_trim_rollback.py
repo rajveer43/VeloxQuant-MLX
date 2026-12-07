@@ -100,3 +100,107 @@ def test_trim_to_empty_resets_stats(method):
     c.trim(32)
     k, _ = c.update_and_fetch(f(8), f(8))
     assert k.shape[2] == 8
+
+
+# --- #1032: cachegen / minicache / xquant byte counters -----------------------
+
+_COUNTERS = {
+    "cachegen": [
+        "compressed_key_bytes",
+        "compressed_value_bytes",
+        "fixed_width_key_bytes",
+        "fixed_width_value_bytes",
+        "fp16_key_bytes",
+        "fp16_value_bytes",
+    ],
+    "minicache": [
+        "compressed_key_bytes",
+        "compressed_value_bytes",
+        "fp16_key_bytes",
+        "fp16_value_bytes",
+        "n_retained",
+        "n_merged",
+    ],
+    "xquant": [
+        "compressed_key_bytes",
+        "compressed_value_bytes",
+        "reuse_param_bytes",
+        "fp16_key_bytes",
+        "fp16_value_bytes",
+    ],
+}
+
+
+def _snap(c, method):
+    return [getattr(c, n) for n in _COUNTERS[method]]
+
+
+@pytest.mark.parametrize("method", ["cachegen", "minicache", "xquant"])
+def test_trim_on_update_boundary_matches_fresh_cache(method):
+    f = _feeder()
+    kp, vp = f(96), f(96)
+    c = _cache(method)
+    ref = _cache(method)
+    c.update_and_fetch(kp, vp)
+    ref.update_and_fetch(kp, vp)
+    c.update_and_fetch(f(16), f(16))
+    assert c.trim(16) == 16
+    assert c.offset == ref.offset == 96
+    assert _snap(c, method) == _snap(ref, method)
+    if hasattr(c, "_token_offset"):
+        assert c._token_offset == 96
+
+
+@pytest.mark.parametrize("method", ["cachegen", "minicache", "xquant"])
+def test_trim_inside_an_update_rolls_fp16_exactly_and_never_goes_negative(method):
+    f = _feeder()
+    c = _cache(method)
+    c.update_and_fetch(f(64), f(64))
+    c.update_and_fetch(f(32), f(32))
+    before = c.fp16_key_bytes
+    assert c.trim(10) == 10
+    assert c.fp16_key_bytes == before - 1 * 2 * 10 * D * 2
+    assert c.compressed_key_bytes >= 0
+    remaining = c.offset
+    assert c.trim(1000) == remaining
+    assert c.offset == 0
+    assert all(v == 0 for v in _snap(c, method))
+
+
+@pytest.mark.parametrize("method", ["cachegen", "minicache", "xquant"])
+def test_repeated_prefix_reuse_does_not_drift_counters(method):
+    """The server's pattern: decode some tokens, trim them, repeat."""
+    f = _feeder()
+    c = _cache(method)
+    c.update_and_fetch(f(96), f(96))
+    baseline = _snap(c, method)
+    for _ in range(5):
+        c.update_and_fetch(f(16), f(16))
+        c.trim(16)
+    assert _snap(c, method) == baseline
+    assert c.offset == 96
+
+
+def test_xquant_trim_keeps_anchor_and_reuse_in_step():
+    from veloxquant_mlx.cache.xquant_cache import XQuantKVCache
+    from veloxquant_mlx.cache.xquant_coordinator import XQuantCoordinator
+
+    cfg = KVCacheConfig(method="xquant", head_dim=D)
+    coord = XQuantCoordinator()
+    anchor = XQuantKVCache(cfg, role="anchor", group_id=0, coordinator=coord, n_readers=1)
+    reuse = XQuantKVCache(cfg, role="reuse", group_id=0, coordinator=coord, n_readers=1)
+    f = _feeder()
+
+    def step(n):
+        k, v = f(n), f(n)
+        anchor.update_and_fetch(k, v)
+        reuse.update_and_fetch(k, v)
+
+    step(96)
+    step(16)
+    anchor.trim(16)
+    reuse.trim(16)
+    step(8)  # reuse must find the anchor's segment at the rewound cursor
+    assert anchor.offset == reuse.offset == 104
+    assert anchor._token_offset == reuse._token_offset == 104
+    assert coord.published_tokens(0) == 0

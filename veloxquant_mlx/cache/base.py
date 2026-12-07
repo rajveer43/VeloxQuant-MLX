@@ -237,6 +237,15 @@ _CACHE_CLASS_BY_METHOD: dict[str, tuple[str, str]] = {
 }
 
 
+# Config-selected storage variants: classes the factory builds that are not a
+# method of their own.  persistence.py allows these to be loaded too.
+_KIVI_PACKED_CLASS: tuple[str, str] = (
+    "veloxquant_mlx.cache.kivi_packed_cache",
+    "KIVIPackedKVCache",
+)
+_CACHE_CLASS_VARIANTS: tuple[tuple[str, str], ...] = (_KIVI_PACKED_CLASS,)
+
+
 # Methods whose cache class reads KVCacheConfig.bit_width_inlier; every other
 # method ignores it (#901). Pinned by a synthetic test over all methods.
 _INLIER_BITS_METHODS: frozenset[str] = frozenset(
@@ -254,6 +263,7 @@ _FIELD_TO_OPTIONS_CLASS: dict[str, str] = {
     "value_codebook_bits": "VecInferOptions",
     "residual_length": "VecInferOptions",
     "kivi_group_size": "KIVIOptions",
+    "kivi_packed_storage": "KIVIOptions",
     "svdq_rank": "SVDqOptions",
     "svdq_energy_threshold": "SVDqOptions",
     "svdq_bit_schedule": "SVDqOptions",
@@ -532,6 +542,10 @@ class KVCacheConfig:
     residual_length: int = 128
     # --- KIVI configuration (asymmetric group quantization) ------------
     kivi_group_size: int = 32  # min/max group size (KIVI default 32)
+    # method="kivi" only: store the quantized region as packed codes instead of
+    # writing rounded fp16 back (KIVIPackedKVCache).  Same output bit for bit,
+    # less resident cache memory, slower decode.
+    kivi_packed_storage: bool = False
     # --- SVDq configuration (sub-2-bit key compression via offline SVD) --
     svdq_rank: int | None = None  # explicit rank; None → energy threshold
     svdq_energy_threshold: float = 0.95  # fraction of singular value energy to retain
@@ -1021,6 +1035,13 @@ class KVCacheFactory:
                 f"KVCacheFactory: unknown method '{config.method}'. Choices: {choices}."
             )
         module_name, class_name = entry
+        if config.kivi_packed_storage:
+            if config.method != "kivi":
+                raise QuantizerConfigError(
+                    "KVCacheFactory: kivi_packed_storage=True is only supported for "
+                    f"method='kivi', not {config.method!r}."
+                )
+            module_name, class_name = _KIVI_PACKED_CLASS
         cache_cls = getattr(importlib.import_module(module_name), class_name)
         cache: KVCache | _MLXKVCache = cache_cls(config)
 

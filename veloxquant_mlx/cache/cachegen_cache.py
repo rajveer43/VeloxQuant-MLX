@@ -29,6 +29,7 @@ from typing import Any
 import mlx.core as mx
 from mlx_lm.models.cache import KVCache as _MLXKVCache
 
+from veloxquant_mlx.cache._trim_ledger import TrimLedger
 from veloxquant_mlx.quantizers.cachegen import (
     dequant_codes_batched,
     entropy_coded_bytes_batched,
@@ -71,6 +72,7 @@ class CacheGenKVCache(_MLXKVCache):
         self._fixed_width_value_bytes = 0
         self._fp16_key_bytes = 0
         self._fp16_value_bytes = 0
+        self._ledger = TrimLedger()
 
     # ------------------------------------------------------------------
     def _quant_and_account(self, t: mx.array, is_key: bool) -> mx.array:
@@ -100,9 +102,39 @@ class CacheGenKVCache(_MLXKVCache):
     # ------------------------------------------------------------------
     def update_and_fetch(self, keys: mx.array, values: mx.array):
         """Group-quantize K/V (KIVI-style), reporting entropy-coded byte estimates in addition to the fixed-width baseline; return dequantized K/V."""
+        before = self._counters()
         k_out = self._quant_and_account(keys, is_key=True)
         v_out = self._quant_and_account(values, is_key=False)
+        self._ledger.record(
+            keys.shape[2], tuple(a - b for a, b in zip(self._counters(), before, strict=True))
+        )
         return super().update_and_fetch(k_out.astype(keys.dtype), v_out.astype(values.dtype))
+
+    # ------------------------------------------------------------------
+    def _counters(self) -> tuple[int, ...]:
+        return (
+            self._compressed_key_bytes,
+            self._compressed_value_bytes,
+            self._fixed_width_key_bytes,
+            self._fixed_width_value_bytes,
+            self._fp16_key_bytes,
+            self._fp16_value_bytes,
+        )
+
+    def trim(self, n: int) -> int:
+        """Drop the last ``n`` tokens and take their byte charges back out of the
+        counters (#1032). Exact on update boundaries; pro rata inside an update
+        (see :class:`TrimLedger`)."""
+        trimmed = super().trim(n)
+        if trimmed:
+            gone = self._ledger.pop(trimmed, 6)
+            self._compressed_key_bytes = max(0, self._compressed_key_bytes - gone[0])
+            self._compressed_value_bytes = max(0, self._compressed_value_bytes - gone[1])
+            self._fixed_width_key_bytes = max(0, self._fixed_width_key_bytes - gone[2])
+            self._fixed_width_value_bytes = max(0, self._fixed_width_value_bytes - gone[3])
+            self._fp16_key_bytes = max(0, self._fp16_key_bytes - gone[4])
+            self._fp16_value_bytes = max(0, self._fp16_value_bytes - gone[5])
+        return trimmed
 
     # ------------------------------------------------------------------
     # Reporting

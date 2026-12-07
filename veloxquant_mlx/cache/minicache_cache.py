@@ -36,6 +36,7 @@ from typing import Any
 import mlx.core as mx
 from mlx_lm.models.cache import KVCache as _MLXKVCache
 
+from veloxquant_mlx.cache._trim_ledger import TrimLedger
 from veloxquant_mlx.cache.minicache_coordinator import MiniCacheCoordinator
 from veloxquant_mlx.quantizers.minicache import merge_pair, reconstruct_layer
 
@@ -81,6 +82,7 @@ class MiniCacheKVCache(_MLXKVCache):
         self._n_retained = 0
         self._n_merged = 0
         self._n_retained_this_call = 0
+        self._ledger = TrimLedger()
 
     # ------------------------------------------------------------------
     # `mlx_lm.server`'s `ModelProvider.load()` decides whether to route
@@ -183,6 +185,7 @@ class MiniCacheKVCache(_MLXKVCache):
         B, H, S, D = keys.shape
         tok_start = self._token_offset
         self._n_retained_this_call = 0
+        before = self._counters()
 
         if self._role == "merge" and self._coord is not None:
             seg = self._coord.fetch_primary(self._group_id, tok_start)
@@ -206,7 +209,36 @@ class MiniCacheKVCache(_MLXKVCache):
             self._account_primary(B, H, S, D)
 
         self._token_offset += S
+        self._ledger.record(S, tuple(a - b for a, b in zip(self._counters(), before, strict=True)))
         return super().update_and_fetch(k_out, v_out)
+
+    # ------------------------------------------------------------------
+    def _counters(self) -> tuple[int, ...]:
+        return (
+            self._compressed_key_bytes,
+            self._compressed_value_bytes,
+            self._fp16_key_bytes,
+            self._fp16_value_bytes,
+            self._n_retained,
+            self._n_merged,
+        )
+
+    def trim(self, n: int) -> int:
+        """Drop the last ``n`` tokens, roll the byte counters and the
+        retained/merged token counts back with them, and rewind the token
+        cursor used to key the coordinator (#1032). Exact on update
+        boundaries; pro rata inside an update (see :class:`TrimLedger`)."""
+        trimmed = super().trim(n)
+        if trimmed:
+            gone = self._ledger.pop(trimmed, 6)
+            self._compressed_key_bytes = max(0, self._compressed_key_bytes - gone[0])
+            self._compressed_value_bytes = max(0, self._compressed_value_bytes - gone[1])
+            self._fp16_key_bytes = max(0, self._fp16_key_bytes - gone[2])
+            self._fp16_value_bytes = max(0, self._fp16_value_bytes - gone[3])
+            self._n_retained = max(0, self._n_retained - gone[4])
+            self._n_merged = max(0, self._n_merged - gone[5])
+            self._token_offset = max(0, self._token_offset - trimmed)
+        return trimmed
 
     # ------------------------------------------------------------------
     # Properties

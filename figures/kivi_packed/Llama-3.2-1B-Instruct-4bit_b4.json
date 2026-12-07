@@ -1,0 +1,35 @@
+{
+  "model": "mlx-community/Llama-3.2-1B-Instruct-4bit",
+  "bits": 4,
+  "prompt_tokens": 8192,
+  "decode_tokens": 64,
+  "repeats": 3,
+  "arms": {
+    "fp16": {
+      "held_mb": 276.835328,
+      "peak_mb": 943.980664,
+      "prefill_tok_s": 411.2717261668277,
+      "decode_tok_s": 41.44610197956486,
+      "decode_min": 32.79152104622748,
+      "decode_max": 43.77621373517909
+    },
+    "kivi": {
+      "held_mb": 276.835328,
+      "peak_mb": 932.446308,
+      "prefill_tok_s": 399.08783519774335,
+      "decode_tok_s": 38.36996878493494,
+      "decode_min": 34.25609040786824,
+      "decode_max": 41.79595019332214
+    },
+    "kivi_packed": {
+      "held_mb": 88.091648,
+      "peak_mb": 603.1285,
+      "prefill_tok_s": 409.18903440973423,
+      "decode_tok_s": 20.784971231570637,
+      "decode_min": 19.84060707290867,
+      "decode_max": 23.91553667718437
+    }
+  },
+  "kivi_vs_packed_identical_tokens": true,
+  "kivi_vs_packed_identical_logit_checksum": true
+}
