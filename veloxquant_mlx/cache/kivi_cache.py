@@ -41,6 +41,9 @@ decode steps occupied 131,072 bytes (actual fp16 GPU-resident bytes) while
 ``VELOXQUANT_CACHE_BOOKKEEPING_AUDIT.md``, P1 finding #3, and
 ``scripts/kv_bookkeeping_memory_check.py``). Treat these properties as
 "hypothetical packed-storage byte accounting," not a memory-savings claim.
+For real packed storage with bit-identical output, set
+``KVCacheConfig(kivi_packed_storage=True)``
+(:class:`~veloxquant_mlx.cache.kivi_packed_cache.KIVIPackedKVCache`).
 
 **Quality-vs-decode-length caveat (default ``bit_width_inlier=2``):**
 quantization error compounds under autoregressive decode. Measured on a
