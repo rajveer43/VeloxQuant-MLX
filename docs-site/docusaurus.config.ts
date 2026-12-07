@@ -1,4 +1,6 @@
 import { themes as prismThemes } from 'prism-react-renderer';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
@@ -65,9 +67,13 @@ const config: Config = {
           postsPerPage: 'ALL',
           blogSidebarTitle: 'All posts',
           blogSidebarCount: 'ALL',
+          // LaTeX in blog posts: $inline$ and $$display$$. Blog only, so
+          // dollar signs in the docs pages keep their literal meaning.
+          remarkPlugins: [remarkMath],
+          rehypePlugins: [rehypeKatex],
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', require.resolve('katex/dist/katex.min.css')],
         },
         sitemap: {
           lastmod: 'date',

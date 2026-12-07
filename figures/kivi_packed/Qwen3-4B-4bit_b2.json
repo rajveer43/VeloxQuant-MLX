@@ -1,0 +1,35 @@
+{
+  "model": "mlx-community/Qwen3-4B-4bit",
+  "bits": 2,
+  "prompt_tokens": 8192,
+  "decode_tokens": 64,
+  "repeats": 3,
+  "arms": {
+    "fp16": {
+      "held_mb": 1245.723136,
+      "peak_mb": 1787.16678,
+      "prefill_tok_s": 156.91748122604005,
+      "decode_tok_s": 11.160433137961526,
+      "decode_min": 7.7852616815739575,
+      "decode_max": 11.39744681680182
+    },
+    "kivi": {
+      "held_mb": 1245.723136,
+      "peak_mb": 1775.632432,
+      "prefill_tok_s": 112.33176419628975,
+      "decode_tok_s": 12.826393511237763,
+      "decode_min": 10.190088335958027,
+      "decode_max": 14.407243783224295
+    },
+    "kivi_packed": {
+      "held_mb": 244.75904,
+      "peak_mb": 915.604376,
+      "prefill_tok_s": 128.94615297505456,
+      "decode_tok_s": 7.735140295356069,
+      "decode_min": 7.1119281926511535,
+      "decode_max": 15.65182738497632
+    }
+  },
+  "kivi_vs_packed_identical_tokens": true,
+  "kivi_vs_packed_identical_logit_checksum": true
+}

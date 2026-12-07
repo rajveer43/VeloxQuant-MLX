@@ -25,6 +25,7 @@ from veloxquant_mlx.allocators import (
     walsh_hadamard_matrix,
 )
 from veloxquant_mlx.cache.base import KVCacheBuilder, KVCacheConfig, KVCacheFactory
+from veloxquant_mlx.cache.persistence import load_prompt_cache, save_prompt_cache
 from veloxquant_mlx.cache.vecinfer_cache import VecInferKVCache
 from veloxquant_mlx.config import (
     AutoConfigResult,
@@ -75,6 +76,8 @@ __all__ = [
     "KVCacheBuilder",
     "KVCacheConfig",
     "KVCacheFactory",
+    "load_prompt_cache",
+    "save_prompt_cache",
     # Abstractions
     "ArtifactStore",
     "KVCache",
@@ -141,4 +144,4 @@ __all__ = [
     "SessionRate",
 ]
 
-__version__ = "0.96.1"
+__version__ = "0.97.0"

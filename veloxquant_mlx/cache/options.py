@@ -48,6 +48,7 @@ class KIVIOptions:
     """KIVI configuration (asymmetric group quantization)."""
 
     kivi_group_size: int = 32  # min/max group size (KIVI default 32)
+    kivi_packed_storage: bool = False  # store packed codes (method="kivi" only)
 
 
 @dataclass
