@@ -39,7 +39,7 @@ We will explore:
 - How the implementation works inside VeloxQuant-MLX.
 - How custom Metal kernels accelerate the quantization operation.
 - What our experiments reveal about memory consumption, generation speed, and model quality.
-- What is still missing before this implementation can deliver real memory savings.
+- What it takes to deliver real memory savings, and what is still missing.
 
 We will also distinguish between what the original KIVI paper demonstrates and what our current implementation actually does.
 
@@ -60,11 +60,15 @@ The results support several important conclusions:
 - At 2-bit precision, the additional loss increased to **0.544 nats**.
 - With 2-bit quantization, the model selected the same highest-scoring next token as the FP16 baseline only **66.7% of the time** in our teacher-forced evaluation.
 - The custom Metal kernels produced exactly the same reconstructed values as the MLX implementation and were faster as standalone operations.
-- However, the current VeloxQuant-MLX implementation still stores reconstructed values as FP16. As a result, it does not reduce actual KV-cache memory consumption.
+- However, VeloxQuant-MLX's **default** KIVI cache still stores reconstructed values as FP16, so it does not reduce actual KV-cache memory consumption.
 
 That last point deserves particular attention.
 
-> Our implementation applies KIVI's quantizer and grouping scheme to study its effect on model quality, with some differences in timing from the paper (see Section 13). It does not yet store the cache in a packed low-bit format, so it does not reduce KV-cache memory.
+> Our implementation applies KIVI's quantizer and grouping scheme to study its effect on model quality, with some differences in timing from the paper (see Section 13). By default it does not store the cache in a packed low-bit format, so it does not reduce KV-cache memory.
+
+:::info[Update: packed storage is now available]
+After this article was first published, we added an opt-in setting, `kivi_packed_storage=True`, that stores the cache packed. It produces the same output as the default cache, uses much less memory, and decodes more slowly. [Section 15](#15-real-memory-savings-packed-storage-and-what-is-still-missing) has the measurements. Unless it says otherwise, the rest of this article describes the default cache.
+:::
 
 For example, a compression estimate of 4.2× does not mean that the cache currently occupies one-fourth of its original memory. It means that a future packed representation could theoretically require approximately that amount of storage under the assumptions used by the estimate.
 
@@ -1806,7 +1810,7 @@ The formula also reproduces several committed benchmark estimates:
 
 These values describe the estimated packed representation.
 
-They should not be interpreted as actual memory savings in the current implementation.
+They should not be interpreted as actual memory savings in the default cache.
 
 ### An important warning about key-only compression numbers
 
@@ -1827,7 +1831,7 @@ The reason is the inconsistent treatment of the unquantized tail.
 
 For meaningful comparisons, use the full key-and-value compression ratio that accounts for the residual window.
 
-### 10.3 Does the current implementation actually use less memory?
+### 10.3 Does the default cache actually use less memory?
 
 Now we come to the most important practical limitation.
 
@@ -1856,7 +1860,7 @@ The measurements were:
 
 The result is unambiguous.
 
-The standard cache and the current KIVI cache consume exactly the same amount of active memory in this experiment.
+The standard cache and the default KIVI cache consume exactly the same amount of active memory in this experiment.
 
 Why?
 
@@ -1878,7 +1882,7 @@ This is why we distinguish between two things throughout this article:
 - **Quantization effect:** The values have been rounded to a lower-precision grid.
 - **Memory compression:** The original floating-point values have been replaced with a genuinely smaller packed representation.
 
-VeloxQuant-MLX currently implements the first, not the second.
+The default cache implements the first, not the second. The opt-in packed storage described in Section 15 implements both.
 
 That distinction is essential when interpreting the benchmark results.
 
@@ -1962,7 +1966,7 @@ A KV cache stores the history passed into it. Reusing the same cache across unre
 
 **Do not interpret the compression estimate as measured memory savings.**
 
-The reported ratio describes a potential packed representation, not the current FP16 allocation.
+For the default cache, the reported ratio describes a potential packed representation, not its FP16 allocation. To actually store the packed form, set `kivi_packed_storage=True` (Section 15).
 
 ### What happened in our example?
 
@@ -2032,7 +2036,7 @@ Why?
 
 The custom kernels make the quantization step faster, but that step represents only a small part of the total generation workload.
 
-Also, because the current implementation retains FP16 storage, it does not reduce the memory required by the cache.
+Also, because the default cache retains FP16 storage, it does not reduce the memory required by the cache.
 
 The key lesson is that optimizing one operation does not automatically improve the entire application.
 
@@ -2242,7 +2246,7 @@ Here are the main differences.
 
 | Implementation detail | Original KIVI paper | VeloxQuant-MLX `KIVIKVCache` |
 |---|---|---|
-| Stored representation | Packed low-bit codes, plus zero points and scales | Reconstructed FP16 values |
+| Stored representation | Packed low-bit codes, plus zero points and scales | Reconstructed FP16 values by default; packed codes with `kivi_packed_storage=True` |
 | Attention computation | Custom CUDA routine that dequantizes while performing attention | Standard attention using FP16 tensors |
 | Prompt processing | Exact keys and values are passed to the next layers while only the quantized cache is retained | Attention can already see rounded values for older prompt tokens |
 | When keys are quantized | When the key buffer reaches the residual threshold, the eligible block is quantized | Whole groups of $g$ tokens are quantized after becoming older than the residual window |
@@ -2274,7 +2278,9 @@ However, our packed-storage estimate assumes that the parameters are stored usin
 
 A future packed implementation would therefore introduce an additional numerical consideration: the effect of converting the metadata into its actual storage representation.
 
-That error is not included in the current round-trip simulation.
+That error is not included in the default cache's round-trip simulation.
+
+The packed mode in Section 15 avoids it. Instead of a rounded scale, it stores each group's minimum and maximum in the cache's own data type. Both are values taken from the input, so they are exact, and the scale is recalculated from them.
 
 ### What does the original paper report?
 
@@ -2333,9 +2339,9 @@ The additional loss was +0.015 nats at 4 bits and +0.544 nats at 2 bits.
 
 They produce bit-identical reconstructed tensors and accelerate the quantization operation, particularly for larger groups.
 
-**6. The current implementation does not reduce actual cache memory.**
+**6. The default cache does not reduce actual cache memory.**
 
-The cache continues to store reconstructed FP16 values. The reported compression ratios describe estimated packed storage.
+It stores reconstructed FP16 values, so its reported compression ratios describe estimated packed storage. The opt-in packed storage in Section 15 does reduce memory.
 
 ### 14.2 What remains unverified?
 
@@ -2358,19 +2364,13 @@ More testing is needed before making broader claims about quality and performanc
 
 ---
 
-## 15. What is required to achieve real memory savings?
+## 15. Real memory savings: packed storage, and what is still missing
 
-So far, we have demonstrated that KIVI's quantization strategy can be applied to real KV-cache tensors.
+When this article was first published, VeloxQuant-MLX had no way to store a KIVI cache in packed form. It does now, as an opt-in setting.
 
-We have also demonstrated that custom Metal kernels can accelerate the numerical operation.
+### 1. Store packed integer codes instead of reconstructed FP16 values (done, opt-in)
 
-But the current implementation still stores FP16 values.
-
-To turn this into genuine memory compression, we need to solve three additional problems.
-
-### 1. Store packed integer codes instead of reconstructed FP16 values
-
-Currently, the implementation performs the following operations:
+By default, the cache performs the following operations:
 
 ```text
 FP16 values
@@ -2386,9 +2386,7 @@ Reconstructed FP16 values
 Stored in the cache
 ```
 
-The original FP16 buffer remains the persistent storage.
-
-A real packed implementation would instead retain the integer codes and their quantization parameters:
+With packed storage, it keeps the codes instead:
 
 ```text
 FP16 values
@@ -2397,36 +2395,59 @@ Quantization
      ↓
 Packed integer codes
      +
-Zero points and scales
+Minimum and maximum of each group
      ↓
 Stored in the cache
 ```
 
-At 2-bit precision, four codes can fit inside one byte.
+At 2-bit precision, four codes fit inside one byte. The newest tokens stay in FP16, exactly as before.
 
-That is where the potential storage savings come from.
+You enable it with one setting:
 
-The original floating-point values must no longer occupy the same persistent cache allocation.
+```python
+config = KVCacheConfig(
+    method="kivi",
+    bit_width_inlier=4,
+    kivi_packed_storage=True,
+)
+cache = KVCacheBuilder.for_model(model, config)
+```
+
+**The output does not change.** The packed cache returns the same keys and values as the default cache, bit for bit. In every benchmark run below it generated the same tokens.
+
+We measured an 8,192-token prompt followed by 64 decoded tokens on the same Apple M4, with a residual window of 128. Each figure is the median of three runs, with each cache in its own process:
+
+| Model, bits | Cache | Cache memory held | Peak memory above model weights | Decode tokens/s (range) |
+|---|---|---:|---:|---|
+| Llama-3.2-1B, 4-bit | FP16 | 277 MB | 944 MB | 41.4 (32.8–43.8) |
+| Llama-3.2-1B, 4-bit | KIVI, default | 277 MB | 932 MB | 38.4 (34.3–41.8) |
+| Llama-3.2-1B, 4-bit | **KIVI, packed** | **88 MB** | **603 MB** | 20.8 (19.8–23.9) |
+| Qwen3-4B, 4-bit | FP16 | 1,246 MB | 1,787 MB | 9.3 (9.0–10.1) |
+| Qwen3-4B, 4-bit | KIVI, default | 1,246 MB | 1,776 MB | 8.3 (7.2–9.5) |
+| Qwen3-4B, 4-bit | **KIVI, packed** | **394 MB** | **1,085 MB** | 5.1 (4.6–6.8) |
+| Qwen3-4B, 2-bit | FP16 | 1,246 MB | 1,787 MB | 11.2 (7.8–11.4) |
+| Qwen3-4B, 2-bit | KIVI, default | 1,246 MB | 1,776 MB | 12.8 (10.2–14.4) |
+| Qwen3-4B, 2-bit | **KIVI, packed** | **245 MB** | **916 MB** | 7.7 (7.1–15.7) |
+
+Here "4-bit" and "2-bit" refer to the cache. Both models use 4-bit weights.
+
+The trade-off is clear. The cache is **3.1 to 5.1 times smaller**, and peak memory above the weights is **35% to 48% lower** than with the default KIVI cache. In exchange, median decoding speed is **roughly 40% to 46% lower**. Timings on this machine vary considerably, so look at the ranges.
+
+Quality is the same as the default cache at the same bit width, so the quality results in Section 12 apply, including the caution about 2 bits.
+
+A few limitations apply: `mlx_lm.server` cannot batch requests that use packed storage, it works only with `method="kivi"`, and we have not yet compared it with `mlx_lm`'s built-in quantized cache.
 
 ### 2. Make attention work directly with the packed representation
 
-There is another challenge.
+This is the first thing still missing.
 
-Suppose we successfully store the cache using packed integer codes.
-
-When attention needs to read the keys and values, it must still interpret them as numerical values.
-
-A straightforward approach would be:
+When attention needs to read the keys and values, they must be turned back into numbers. The packed cache currently takes the straightforward approach:
 
 1. Read the packed codes.
-2. Dequantize the entire cache into FP16.
+2. Rebuild the whole cache of one layer in FP16, using a custom Metal kernel.
 3. Run the normal attention operation.
 
-But this creates a problem.
-
-The temporary FP16 tensor would occupy approximately the same amount of memory as the original cache.
-
-We would therefore lose much of the memory benefit during attention.
+The temporary FP16 tensor is as large as that layer's uncompressed cache. Layers are processed one after another, so their temporary copies are not all needed at once, and peak memory still falls. But it falls much less than the stored cache does: 35% to 48%, against a cache that is 3.1 to 5.1 times smaller.
 
 A better solution is to dequantize values as they are consumed by the attention computation.
 
@@ -2436,7 +2457,7 @@ This requires a more specialized attention implementation.
 
 ### 3. Make the complete operation fast enough
 
-Even if packed storage and fused attention work correctly, the implementation must be fast enough to provide a practical benefit.
+This is the second thing still missing. Rebuilding the history on every token is the main reason packed storage decodes more slowly than the default cache.
 
 We have already explored a fused Metal kernel that combines dequantization and attention in a single pass.
 
@@ -2456,13 +2477,13 @@ The goal is not merely to make quantization or dequantization fast in isolation.
 
 We need a complete system that:
 
-- Stores the cache in a genuinely compressed representation.
-- Performs attention without reconstructing the entire cache in FP16.
-- Preserves model quality.
-- Provides competitive generation speed.
-- Works efficiently on Apple Silicon.
+- Stores the cache in a genuinely compressed representation (available now, opt-in).
+- Performs attention without reconstructing each layer's cache in FP16 (not yet).
+- Preserves model quality (unchanged from the default cache).
+- Provides competitive generation speed (not yet).
+- Works efficiently on Apple Silicon (partly).
 
-None of these requirements is impossible, but each requires significant implementation work.
+None of the remaining requirements is impossible, but each requires significant implementation work.
 
 ---
 
@@ -2497,6 +2518,15 @@ If you already have the saved results and only want to regenerate the figures:
 
 ```bash
 .venv/bin/python scripts/plot_kivi_blog.py --plots-only
+```
+
+### Run the packed-storage benchmark
+
+The measurements in Section 15 come from a separate script, with raw results in `figures/kivi_packed/`:
+
+```bash
+.venv/bin/python benchmark_scripts/benchmark_kivi_packed.py \
+    --model mlx-community/Qwen3-4B-4bit --bits 4 --prompt-tokens 8192
 ```
 
 ### Run the KIVI unit tests
@@ -2600,15 +2630,14 @@ VeloxQuant-MLX currently provides:
 - Integration with the MLX KV-cache interface.
 - Custom Metal kernels for both key and value quantization.
 - Bit-identical outputs between the Metal and pure-MLX paths.
+- Opt-in packed storage that reduces cache memory without changing the output.
 - Measurements of numerical error, model quality, and execution performance.
 
 ### What does not work yet?
 
-The current implementation does not provide actual KV-cache memory savings.
+The default cache still stores reconstructed values as FP16, so its compression ratios describe a potential packed representation, not the memory it occupies.
 
-It still stores reconstructed values as FP16.
-
-The compression ratios reported by the implementation describe the storage requirements of a potential packed representation, not the memory currently occupied.
+Packed storage fixes that, but it decodes more slowly, and it still rebuilds each layer's cache in FP16 for attention.
 
 We also found that 2-bit precision introduces significant prediction differences in our Llama-3.2-1B experiments, while 4-bit precision produces substantially smaller differences.
 
@@ -2622,7 +2651,7 @@ If you want to experiment with KIVI in VeloxQuant-MLX:
 2. Use a residual window appropriate for your context length.
 3. Make sure your evaluation prompt is long enough to trigger quantization.
 4. Use teacher-forced evaluation when measuring the direct impact on model quality.
-5. Measure actual memory consumption separately from the reported compression estimate.
+5. If memory is what limits you, try `kivi_packed_storage=True` and check that the slower decoding is acceptable. Measure actual memory rather than relying on the default cache's estimate.
 6. Compare end-to-end generation speed rather than relying only on isolated kernel benchmarks.
 
 The broader lesson is that model compression involves more than reducing the number of bits used to represent a tensor.
@@ -2631,7 +2660,7 @@ A successful implementation needs to preserve the information that matters to th
 
 That is what makes KV-cache quantization an interesting engineering problem, particularly for local AI systems running on consumer hardware.
 
-**KIVI gives us a promising approach. VeloxQuant-MLX gives us a way to investigate it on Apple Silicon. Turning that investigation into genuine memory savings is the next step.**
+**KIVI gives us a promising approach. VeloxQuant-MLX gives us a way to investigate it on Apple Silicon, and now to save real memory with it. Making that fast is the next step.**
 
 ---
 
