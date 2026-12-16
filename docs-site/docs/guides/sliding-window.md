@@ -46,7 +46,7 @@ output = cache.attend(query_vector)  # delegates to the inner cache
 ```
 
 :::note
-`SlidingWindowKVCache` implements the repo's own `KVCache` protocol (`append_key`/`append_value`/`attend`), which is per-token — it is not currently plumbed through `KVCacheBuilder.build()`/`for_model()` for direct use as an `mlx_lm` `kv_cache=` argument. Check `veloxquant_mlx/core/abstractions.py` for the full `KVCache` interface before wiring it into a generation loop.
+`SlidingWindowKVCache` implements the repo's own `KVCache` protocol (`append_key`/`append_value`/`attend`), which is per-token — it is not currently plumbed through `KVCacheBuilder.build()`/`for_model()` for direct use as an `mlx_lm` `prompt_cache=` argument. Check `veloxquant_mlx/core/abstractions.py` for the full `KVCache` interface before wiring it into a generation loop.
 :::
 
 ## Inspecting state

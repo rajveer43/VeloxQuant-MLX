@@ -96,7 +96,7 @@ def run_one(
         tokenizer,
         prompt=PROMPT,
         max_tokens=n_decode,
-        kv_cache=cache_arg,
+        prompt_cache=cache_arg,
         verbose=False,
     )
     t1 = time.perf_counter()
