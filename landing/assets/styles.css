@@ -10216,6 +10216,28 @@ details.faq-accordion-item[open] .faq-chevron {
   gap: 8px;
 }
 
+/* Third-party trust badge (Socket) under a card title. The SVG has its own
+   background, so it is only given spacing and a hover affordance. */
+.eco-trust-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  line-height: 0;
+  opacity: 0.9;
+  transition: opacity 0.15s ease;
+}
+
+.eco-trust-badge:hover,
+.eco-trust-badge:focus-visible {
+  opacity: 1;
+}
+
+.eco-trust-badge img {
+  display: block;
+  height: 20px;
+  width: auto;
+}
+
 .eco-action-btn {
   background: #ffffff;
   color: #000000;

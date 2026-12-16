@@ -344,7 +344,7 @@ This repository contains the Python engine. Client SDKs in other languages conne
 
 The Rust project also provides focused sub-crates—`veloxquant-core`, `veloxquant-memory`, `veloxquant-system`, `veloxquant-runtime`, `veloxquant-openai`, and `veloxquant-monitor`—for narrower dependencies. Kotlin and Swift are at `0.1.0-alpha`.
 
-There is also a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=veloxquant-mlx.veloxquant-vscode) ([source](https://github.com/rajveer43/veloxquant-vscode)) that recommends compression settings and opens the Compression Lab from the editor.
+There is also a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=veloxquant-mlx.veloxquant-vscode) ([source](https://github.com/rajveer43/veloxquant-vscode), [Socket security report](https://socket.dev/openvsx/package/veloxquant-mlx.veloxquant-vscode)) that recommends compression settings and opens the Compression Lab from the editor.
 
 ## Development
 
