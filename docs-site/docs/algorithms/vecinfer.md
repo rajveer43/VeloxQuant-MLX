@@ -115,7 +115,7 @@ response = mlx_lm.generate(
     tokenizer,
     prompt="Summarise the history of calculus in 300 words.",
     max_tokens=400,
-    kv_cache=caches,
+    prompt_cache=caches,
 )
 ```
 
