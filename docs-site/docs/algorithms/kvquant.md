@@ -46,7 +46,7 @@ from mlx_lm import load, generate
 model, tokenizer = load("mlx-community/Llama-3.2-3B-Instruct-4bit")
 caches = KVCacheBuilder.for_model(model, KVCacheConfig(method="kvquant"))
 
-output = generate(model, tokenizer, prompt="Tell me about KV caches", kv_cache=caches)
+output = generate(model, tokenizer, prompt="Tell me about KV caches", prompt_cache=caches)
 ```
 
 ---
