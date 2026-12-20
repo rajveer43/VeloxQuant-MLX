@@ -23,6 +23,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License"/></a>
   <a href="https://doi.org/10.5281/zenodo.20647294"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20647294-1f6feb?style=flat-square" alt="DOI"/></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-policy-1f6feb?style=flat-square" alt="Security policy"/></a>
+  <a href="https://socket.dev/pypi/package/veloxquant-mlx"><img src="https://badge.socket.dev/pypi/package/veloxquant-mlx" alt="Socket supply-chain score"/></a>
   <img src="https://visitor-badge.laobi.icu/badge?page_id=rajveer43.VeloxQuant-MLX&style=flat-square&color=64748b" alt="Visitors"/>
 </p>
 
@@ -344,7 +345,7 @@ This repository contains the Python engine. Client SDKs in other languages conne
 
 The Rust project also provides focused sub-crates—`veloxquant-core`, `veloxquant-memory`, `veloxquant-system`, `veloxquant-runtime`, `veloxquant-openai`, and `veloxquant-monitor`—for narrower dependencies. Kotlin and Swift are at `0.1.0-alpha`.
 
-There is also a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=veloxquant-mlx.veloxquant-vscode) ([source](https://github.com/rajveer43/veloxquant-vscode)) that recommends compression settings and opens the Compression Lab from the editor.
+There is also a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=veloxquant-mlx.veloxquant-vscode) ([source](https://github.com/rajveer43/veloxquant-vscode), [Socket security report](https://socket.dev/openvsx/package/veloxquant-mlx.veloxquant-vscode)) that recommends compression settings and opens the Compression Lab from the editor.
 
 ## Development
 

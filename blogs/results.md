@@ -180,7 +180,7 @@ response = mlx_lm.generate(
     model,
     tokenizer,
     prompt="Explain the difference between RAM and unified memory.",
-    kv_cache=cache,
+    prompt_cache=cache,
     max_tokens=500,
 )
 print(response)

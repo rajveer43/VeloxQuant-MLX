@@ -62,7 +62,7 @@ config = KVCacheConfig(
 )
 caches = KVCacheBuilder.for_model(model, config)
 
-output = generate(model, tokenizer, prompt="Tell me about KV caches", kv_cache=caches)
+output = generate(model, tokenizer, prompt="Tell me about KV caches", prompt_cache=caches)
 ```
 
 There's no calibration step and no artifact to train — the method measures what

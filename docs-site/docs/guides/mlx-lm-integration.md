@@ -30,7 +30,7 @@ response = mlx_lm.generate(
     tokenizer,
     prompt="Hello, world!",
     max_tokens=256,
-    kv_cache=caches,
+    prompt_cache=caches,
 )
 ```
 
@@ -92,7 +92,7 @@ from veloxquant_mlx.metal.fused_sdpa import patch_mlx_lm_for_fused_sdpa
 patch_mlx_lm_for_fused_sdpa()
 
 # Subsequent generate calls use the fused kernel automatically
-response = mlx_lm.generate(model, tokenizer, prompt="...", max_tokens=1024, kv_cache=caches)
+response = mlx_lm.generate(model, tokenizer, prompt="...", max_tokens=1024, prompt_cache=caches)
 ```
 
 Fused SDPA is most beneficial when:
@@ -211,7 +211,7 @@ for token in mlx_lm.stream_generate(
     tokenizer,
     prompt="Tell me a very long story.",
     max_tokens=4096,
-    kv_cache=cache,
+    prompt_cache=cache,
 ):
     print(token, end="", flush=True)
 ```
@@ -231,7 +231,7 @@ turns = [
 ]
 
 for turn in turns:
-    response = mlx_lm.generate(model, tokenizer, prompt=turn, max_tokens=200, kv_cache=caches)
+    response = mlx_lm.generate(model, tokenizer, prompt=turn, max_tokens=200, prompt_cache=caches)
     print(f"User: {turn}\nAssistant: {response}\n")
     # caches now contain compressed K/V for all prior turns
 ```
