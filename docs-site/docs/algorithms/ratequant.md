@@ -77,7 +77,7 @@ response = mlx_lm.generate(
     tokenizer,
     prompt="Write a detailed analysis of the economic impacts of automation.",
     max_tokens=1024,
-    kv_cache=caches,
+    prompt_cache=caches,
 )
 ```
 

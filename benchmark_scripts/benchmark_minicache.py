@@ -85,7 +85,7 @@ def run_one(model, tokenizer, cache_arg, n_decode: int, label: str) -> dict:
         tokenizer,
         prompt=PROMPT,
         max_tokens=n_decode,
-        kv_cache=cache_arg,
+        prompt_cache=cache_arg,
         verbose=False,
     )
     elapsed = time.perf_counter() - t0
