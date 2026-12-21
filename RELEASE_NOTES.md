@@ -2,6 +2,695 @@
 
 Terse, per-version summary generated from `CHANGELOG.md` Conventional Commit subjects -- see `scripts/generate_release_notes.py`. For full detail (why a change was made, all commits/PRs), follow the link to the matching `CHANGELOG.md` section.
 
+## v0.97.0 (2026-12-06)
+
+- **cache**: Add opt-in packed storage for KIVI
+- **cache**: Save/load prompt caches that actually round-trip (#1033)
+- **blog**: Use $ math delimiters in KIVI post so the docs build passes
+- **cache**: Roll back byte counters on trim() for cachegen, minicache, xquant (#1032)
+- **blog**: Add end-to-end KIVI walkthrough with LaTeX rendering
+- **blog**: Clarify what the KIVI implementation reproduces
+- **mlx-lm-integration**: State that save_prompt_cache output from VeloxQuant caches cannot be loaded (#1033)
+- **landing**: Switch Plausible analytics to new site ID
+
+[Full changelog entry](CHANGELOG.md#v0970-2026-12-06)
+
+## v0.96.1 (2026-11-29)
+
+- **kitty**: Charge fp16 for single-token key decode, which is stored exactly
+- Add CITATION.cff
+- Fix README CI claim and split the PR template for docs-only PRs
+- Keep one canonical description of the release process
+- Link the INITE Atlas listing from the README and landing page
+- Link the Startuply profile and good first issues from the README and landing page
+- Use veloxquant.dev as the only docs domain
+- **citations**: Fix method count, SnapKV authors/venue, and entry years
+- **citations**: Replace SpectralQuant placeholder arXiv link
+- **contributing**: Add an AI-assisted contribution policy
+- **notice**: Make NOTICE informational under plain MIT
+- **readme**: Restructure the README around what it is, at a glance, performance and findings
+- **security**: Define supported releases and hotfix delivery
+- **security**: Define UI server and artifact scope
+- **seo**: Add search keywords to PyPI metadata, JSON-LD and the README tagline
+- **seo**: Redirect the netlify.app host, link PyPI to the site, fill in sitemap and JSON-LD
+
+[Full changelog entry](CHANGELOG.md#v0961-2026-11-29)
+
+## v0.96.0 (2026-11-22)
+
+- **landing**: Link the Learn AI wiki article from the footer (#978)
+- **gear**: Validate arguments and scatter outliers without flattening heads
+- **palu**: Validate arguments, reject non-finite prefill KV, share the hi/lo split
+- **svdq**: Validate arguments, reject non-finite prefill KV before it reaches the running Gram
+- **zipcache**: Validate arguments, report NaN/Inf prefill chunks, keep byte counters honest on trim
+- **svdq**: Cache latent_group_slices so decode-path validation costs nothing
+- **landing**: Remove the Ollama / LM Studio audience note
+- **readme**: Link the Learn AI wiki article
+
+[Full changelog entry](CHANGELOG.md#v0960-2026-11-22)
+
+## v0.95.4 (2026-11-16)
+
+- **landing**: Label calculator figures as estimates and stop applying key-only ratios to the whole cache (#935)
+- **landing**: Remove 98% peak-memory claim from stat card and mockups (#930)
+- **landing**: State requirements next to the install CTA (#933)
+- **vecinfer**: Carry the live length through memory-bound state (#967)
+- **vecinfer**: Reconcile per-head smooth with H_kv so GQA keys and queries cancel (#969)
+- **vecinfer**: Reject unusable smooth factors at construction (#970)
+- **vecinfer**: Save and restore fp16 K/V in stash-mode state (#968)
+- Clarify landing page quality claims
+- **landing**: Add a plain-English takeaway under every benchmark chart and table (#947)
+- **release**: Switch from per-merge releases to a weekly Sunday release (#960)
+- **landing**: Break hero subhead before test figures, fix PyPI icon viewBox
+- **landing**: Drop test figures from hero subhead
+- **landing**: Rewrite hero copy in plain language
+
+[Full changelog entry](CHANGELOG.md#v0954-2026-11-16)
+
+## v0.95.3 (2026-11-12)
+
+- **landing**: Fix mobile overflow, touch targets and contrast found by render audit (#950)
+- **landing**: Make the install snippet complete and runnable (#934)
+- **landing**: Trim nav and footer links, fix dead Discord invite (#945)
+- **deps**: Bump github/codeql-action/analyze from 4.39.1 to 4.39.3
+- **deps**: Bump github/codeql-action/init from 4.39.1 to 4.39.3
+
+[Full changelog entry](CHANGELOG.md#v0953-2026-11-12)
+
+## v0.95.2 (2026-11-06)
+
+- **landing**: Make version numbers consistent and sync them on release (#941)
+
+[Full changelog entry](CHANGELOG.md#v0952-2026-11-06)
+
+## v0.95.1 (2026-11-04)
+
+- **kvquant**: Fit key levels per (batch, head) instead of from batch element 0 (#889)
+
+[Full changelog entry](CHANGELOG.md#v0951-2026-11-04)
+
+## v0.95.0 (2026-11-03)
+
+- **landing**: Add a "Use cases" section (#923)
+- **vlm-serve**: Track patched models by weak id since MLX nn.Module is unhashable
+- **changelog**: Separate the vlm-serve entry from the previous paragraph
+- **deps**: Bump follow-redirects from 1.16.0 to 1.16.2 in /docs-site
+- **landing**: Switch Plausible analytics to new site ID
+
+[Full changelog entry](CHANGELOG.md#v0950-2026-11-03)
+
+## v0.94.22 (2026-11-02)
+
+- **skvq**: Keep channel reorder only where it helps and default to 4-bit keys/values (#906)
+- Move macOS runners from macos-14 to macos-15
+- **deps**: Bump joi from 17.13.8 to 17.13.9 in /docs-site
+- **deps**: Bump qs from 6.15.2 to 6.15.4 in /docs-site
+
+[Full changelog entry](CHANGELOG.md#v09422-2026-11-02)
+
+## v0.94.21 (2026-10-30)
+
+- **palu**: Add palu_min_fit_rows so the projection is fit on enough rows, not the first chunk (#891)
+
+[Full changelog entry](CHANGELOG.md#v09421-2026-10-30)
+
+## v0.94.20 (2026-10-30)
+
+- **xkv**: Refit the shared basis on every prefill chunk, not only the first (#892)
+
+[Full changelog entry](CHANGELOG.md#v09420-2026-10-30)
+
+## v0.94.19 (2026-10-30)
+
+- **kvtc**: Refit the key/value basis on every prefill chunk, not only the first (#893)
+
+[Full changelog entry](CHANGELOG.md#v09419-2026-10-30)
+
+## v0.94.18 (2026-10-30)
+
+- **svdq**: Refit the key basis on every prefill chunk, not only the first (#890)
+- **readme**: Lead with the problem and the measured findings
+
+[Full changelog entry](CHANGELOG.md#v09418-2026-10-30)
+
+## v0.94.17 (2026-10-28)
+
+- **config**: Warn when bit_width_inlier is named for a method that ignores it (#901)
+- **deps**: Bump postcss-selector-parser in /docs-site
+
+[Full changelog entry](CHANGELOG.md#v09417-2026-10-28)
+
+## v0.94.16 (2026-10-27)
+
+- **svdq,palu**: Trim() to empty resets the fitted basis and accounting (#898, #899)
+- **xkv**: Trim() to empty resets the shared SVD basis and accounting (#897)
+- **deps**: Bump actions/setup-python from 7.0.0 to 7.1.0
+- **deps**: Bump body-parser from 1.20.6 to 1.20.9 in /docs-site
+- **deps**: Bump fast-uri from 3.1.8 to 3.1.9 in /docs-site
+- **deps**: Bump filelock from 3.29.0 to 4.2.1 in /scripts
+- **deps**: Bump github/codeql-action/analyze from 4.39.0 to 4.39.1
+- **deps**: Bump github/codeql-action/init from 4.39.0 to 4.39.1
+- **deps-dev**: Bump undici from 7.30.0 to 7.30.1 in /docs-site
+
+[Full changelog entry](CHANGELOG.md#v09416-2026-10-27)
+
+## v0.94.15 (2026-10-25)
+
+- **nestedkv**: Retained rows depended on prefill chunk size (#878)
+- **kvquant**: Level fit built [BH,N,L,D] tensors, ~1 ms/token prefill (#879)
+- **landing**: Update Discord invite link on the landing page
+
+[Full changelog entry](CHANGELOG.md#v09415-2026-10-25)
+
+## v0.94.14 (2026-10-22)
+
+- **keyformer**: Survivors re-rotated by the wrong angle and offset stalled at the budget (#871)
+- **gear**: Prefill SVD'd the whole residual block and built a full N x N U (#873)
+- **svdq**: Prefill fit SVD'd the whole key block and built a full S x S U (#875)
+- Pin workflow actions to commit SHAs (#848)
+- **deps**: Bump actions/checkout from 4.4.0 to 7.0.1
+- **deps**: Bump actions/download-artifact from 4.3.0 to 8.0.2
+- **deps**: Bump actions/github-script from 7.1.0 to 9.0.0
+- **deps**: Bump actions/setup-python from 5.6.0 to 7.0.0
+- **deps**: Bump actions/upload-artifact from 4.6.2 to 7.0.2
+
+[Full changelog entry](CHANGELOG.md#v09414-2026-10-22)
+
+## v0.94.13 (2026-10-21)
+
+- **cache**: Kvtc re-encoded the whole history on every decode step (#841)
+- **rocketkv**: Retained rows depended on how prefill was chunked (#845)
+- **svdq**: Batch size > 1 raised an opaque broadcast error (#847)
+- **a2ats**: Decode ran a per-head selection and host sync for a one-token retrieval set (#846)
+- **age_tiered**: Decode re-quantized the whole history every step (#846)
+- **chunkkv**: Prefill ran full chunk-eviction machinery on every token (#846)
+- **curdkv**: Leverage scores used a per-token SVD that dominated prefill (#842)
+- **palu**: Prefill fit SVD'd the whole token block for a D x D result (#846)
+- **pyramidkv**: Reference eviction synced to the host per evicted token (#846)
+- **snapkv**: Budget caps the prompt, not total length (#844)
+- **deps**: Bump certifi from 2026.5.20 to 2026.10.19 in /scripts
+- **deps**: Bump pillow from 12.3.0 to 13.0.0 in /scripts
+
+[Full changelog entry](CHANGELOG.md#v09413-2026-10-21)
+
+## v0.94.12 (2026-10-21)
+
+- **cache**: Pyramidkv/squeeze evicted the token they had just received (#839)
+- **cache**: Pyramidkv/squeeze reported the retained row count as offset (#389)
+- **cache**: Snapkv/nestedkv accepted a budget that left nothing evictable (#843)
+- **cache**: Svdq/palu/kvtc/xkv froze a basis fit on a single row (#840)
+
+[Full changelog entry](CHANGELOG.md#v09412-2026-10-21)
+
+## v0.94.11 (2026-10-20)
+
+- **benchmarks**: Cacheroute benchmark compared planned load to realized load and over-counted hits
+- **benchmarks**: Rabitq benchmark overstated compression (16x vs ~9x measured)
+- **benchmarks**: Workload replay crashed by default and merged separate requests
+- **cache**: Snapkv dropped earlier rows when an S==1 call preceded an S>1 call
+- **cache**: Streaming_llm window_size<=0 silently disabled eviction
+- **cache**: TurboQuantKVCache quantized un-normalised keys and crashed on bf16
+- **ci**: Copyright-watch showed no reason when the Resend alert failed
+- **docs**: Maturity badge markers were HTML comments, breaking the Docusaurus (MDX) build
+- **math**: Polar_angle_pdf crashed on NumPy 1.x (np.trapezoid is 2.0+)
+- **profiling**: Profile multimodal configs via text_config
+- **tests**: Skip rabitq benchmark test when matplotlib is missing
+- **deps**: Bump aiohttp from 3.14.3 to 3.14.4 in /scripts
+- **landing**: Remove the LinkedIn badge from the site footer
+
+[Full changelog entry](CHANGELOG.md#v09411-2026-10-20)
+
+## v0.94.10 (2026-10-16)
+
+- **cache**: AnchorKV crashed when the first call was a single token
+- **cache**: ChunkKV returned float32 for bfloat16 input after the first call
+- **cache**: PALU silently dropped batch rows beyond the first
+- **codebooks**: Adaptive codebook observe() crashed on bfloat16 input
+- **integration**: Don't install the Mistral template on tokenizers with no chat template
+- **math**: Lloyd-Max under-converged and mis-integrated cells at high bit widths
+- **memory**: Failed allocate left a phantom active owner in the block pool
+- **memory**: Odd n_blocks silently dropped a block when separate_kv is on
+- **memory**: PoolBackedKVCache crashed on deepcopy (mlx_lm LRUPromptCache)
+- **metal**: Qjl_encode segfaulted on an empty batch
+- **rabitq**: Fit/encode/search crashed on bfloat16 input
+- **spectral**: All-zero vectors decoded to non-zero output
+- **spectral**: Participation ratio and water-fill broke on small-scale data
+- **transfer**: Transfer_cache destroyed an in-memory mapper's weights
+- **weight**: All-zero weight rows dequantized to non-zero output
+
+[Full changelog entry](CHANGELOG.md#v09410-2026-10-16)
+
+## v0.94.9 (2026-10-16)
+
+- **handlers**: OutlierSplitHandler decode crashed on bfloat16 input
+
+[Full changelog entry](CHANGELOG.md#v0949-2026-10-16)
+
+## v0.94.8 (2026-10-16)
+
+- **metal**: Reject inputs three kernel wrappers silently mishandled
+
+[Full changelog entry](CHANGELOG.md#v0948-2026-10-16)
+
+## v0.94.7 (2026-10-16)
+
+- **planning**: Probe methods promoted into the ranking after a serve-tier drop
+- **profiling**: Copy/deepcopy of a cache profiler raised RecursionError
+
+[Full changelog entry](CHANGELOG.md#v0947-2026-10-16)
+
+## v0.94.6 (2026-10-15)
+
+- **core**: EncodedVector.memory_bytes mis-sized dtypes missing from its table
+- **integration**: Mistral template rejected an empty initial system message
+- **math**: Lloyd-Max left dead centroids at the support edges for narrow PDFs
+
+[Full changelog entry](CHANGELOG.md#v0946-2026-10-15)
+
+## v0.94.5 (2026-10-15)
+
+- **ratequant**: Isolate calibration prompts so they don't share a KV cache
+
+[Full changelog entry](CHANGELOG.md#v0945-2026-10-15)
+
+## v0.94.4 (2026-10-14)
+
+- **artifacts**: Saved .npy artifacts were created 0600 instead of honouring umask
+
+[Full changelog entry](CHANGELOG.md#v0944-2026-10-14)
+
+## v0.94.3 (2026-10-14)
+
+- **recommend**: 1B advice no longer says to switch to the recommended method; validate model_class/chip
+
+[Full changelog entry](CHANGELOG.md#v0943-2026-10-14)
+
+## v0.94.2 (2026-10-13)
+
+- **transfer**: Make unload_after actually free disk-backed mapper weights
+
+[Full changelog entry](CHANGELOG.md#v0942-2026-10-13)
+
+## v0.94.1 (2026-10-12)
+
+- **panel**: Reject cross-site requests, answer malformed input, stop orphaning the server
+
+[Full changelog entry](CHANGELOG.md#v0941-2026-10-12)
+
+## v0.94.0 (2026-10-10)
+
+- **metal**: Fused rvq_unpack_decode kernel for the packed turboquant_rvq key cache
+
+[Full changelog entry](CHANGELOG.md#v0940-2026-10-10)
+
+## v0.93.0 (2026-10-09)
+
+- **registry**: Add per-method maturity labels and docs badges (#782)
+
+[Full changelog entry](CHANGELOG.md#v0930-2026-10-09)
+
+## v0.92.9 (2026-10-08)
+
+- **palu**: Roll back byte accounting on trim()
+
+[Full changelog entry](CHANGELOG.md#v0929-2026-10-08)
+
+## v0.92.8 (2026-10-08)
+
+- **polar,qjl**: Report bytes actually held in memory_bytes() (#773)
+
+[Full changelog entry](CHANGELOG.md#v0928-2026-10-08)
+
+## v0.92.7 (2026-10-07)
+
+- **comm_vq**: Remove dead commuting projection; correct docs (#756)
+- **gear**: Charge fp16 bytes for unquantized values
+- **gear**: Charge fp16 bytes for unquantized values (#771)
+- **gear**: Charge fp16 for single-token key decode, which is stored exactly (#770)
+- **gear**: Roll back byte counters and error stats on trim() (#769)
+- **qjl,polar**: Reject multi-row append_key/append_value instead of corrupting (#772)
+- **qjl**: Document noisy m=d default; repr uses live length
+- **gear**: Update values-off test for fp16 byte charge
+
+[Full changelog entry](CHANGELOG.md#v0927-2026-10-07)
+
+## v0.92.6 (2026-10-07)
+
+- **comm_vq**: Chunk encode() over rows so it no longer needs N*K*sub_dim fp32 (#754)
+- **comm_vq**: Fit() input validation, max_samples-aware warning, bf16 input
+- **comm_vq**: Fit() no longer crashes with fewer calibration vectors than codebook entries
+- **comm_vq**: Fit() works (with a warning) when calibration vectors < 2**b (#755)
+- **rvq**: Key norms no longer overflow fp16 (#747)
+- **rvq**: Store key norms as bf16 so fp16 keys with ||k|| > 65504 stay finite
+- **rvq**: Trim() rolls back byte accounting; from_state() sets keys=None (#748)
+- **vecinfer**: Grow fused index buffers instead of capping at 8192 tokens (#757)
+- **vecinfer**: Keep fused index buffers and accounting in step with trim() (#752)
+- **vecinfer**: Nbytes counts every live buffer in fused stash mode (#753)
+- **vecinfer**: Reject non-power-of-2 head_dim with a clear config error (#751)
+- **vecinfer**: Warn when built without codebooks (random N(0,1) fallback) (#750)
+- **rvq**: Fuse fp16 norm handling with mx.compile; test all key dtypes
+- **comm_vq**: Describe it as product VQ; add stored_compression_ratio (#756)
+- **rvq**: Mark fused RVQ attend kernel as a prototype; reject empty KV (#749)
+- **deps**: Bump compression from 1.8.1 to 1.8.2 in /docs-site
+- **deps**: Bump fsspec from 2026.4.0 to 2026.6.0 in /scripts
+- **deps**: Bump multidict from 6.7.1 to 6.9.1 in /scripts
+- **deps**: Bump proxy-addr from 2.0.7 to 2.0.8 in /docs-site
+- **deps**: Bump shell-quote from 1.10.0 to 1.12.0 in /docs-site
+- **deps**: Bump source-map-js from 1.2.1 to 1.2.2 in /docs-site
+
+[Full changelog entry](CHANGELOG.md#v0926-2026-10-07)
+
+## v0.92.5 (2026-10-06)
+
+- **kivi**: Reject non-finite input in KIVIQuantizer.encode (#735)
+- **kvquant**: Charge key level table once per fit, not every decode step (#732)
+- **kvquant**: Don't fit key NUQ levels from a single token (#731)
+- **kvquant**: Keep levels, sink and accounting state in step with trim() (#733)
+- **skvq**: Make skvq_max_ctx opt-in so default config doesn't crash past 8192 tokens (#734)
+
+[Full changelog entry](CHANGELOG.md#v0925-2026-10-06)
+
+## v0.92.4 (2026-10-05)
+
+- **a2ats**: Support Llama 3.x scaled RoPE in key de-rotation
+- **metal**: One thread per sub-vector in vecinfer value encode+decode
+- **deps**: Bump datasets from 5.0.0 to 5.0.1 in /scripts
+
+[Full changelog entry](CHANGELOG.md#v0924-2026-10-05)
+
+## v0.92.3 (2026-10-03)
+
+- **amc**: Quantize MID/LOW tiers per token across kept channels (#626)
+- **artifacts**: Store codebooks as fp32 so cold and warm stores encode identically (#659)
+- **artifacts**: Unique temp files for NpyArtifactStore saves across processes (#634)
+- **benchmarks**: Keep per-chip records, distinguish unmeasured memory, skip corrupt matches (#639)
+- **benchmarks**: Perplexity runs through the KV cache; latency counts streamed tokens (#660)
+- **cache**: Options= no longer flips snap_batched_scoring; explicit flat kwargs always win (#662)
+- **cache**: Svdq/kitty/adakv/cachegen/xkv/kvtc/nestedkv return K/V in the input dtype (#622)
+- **chunkkv**: Reject chunk_size > budget when n_sink=0 at init (#654)
+- **cli**: Estimate-memory --model-config no longer overridden by flag defaults (#627)
+- **cli**: Make profile --set reuse serve's parse_overrides (#637)
+- **config**: Include KV-head count in WorkloadSpec.fp16_kv_bytes (#631)
+- **handlers**: Make OutlierSplitHandler round-trip mx and np inputs (#636)
+- **kvtc_dp**: Make dp_allocate_bits invariant under uniform variance scaling (#658)
+- **landing**: Escape benchmark caption, source and chart labels before innerHTML (CodeQL js/xss-through-dom #11)
+- **memory**: Report real buffer bytes in resident_bytes; zero len on reset (#647)
+- **metal**: Clamp snapkv gather indices to the group's rows
+- **metal**: Clamp vecinfer dequant codes to the codebook
+- **metal**: H2o/keyformer eviction no longer uses index -1 with no candidate (#650)
+- **metal**: Round RVQ residual to fp16 in fused quant+pack kernel
+- **nsnquant**: Include n_samples and iters in the codebook cache key (#653)
+- **planning**: Bound the memory budget by Metal's working-set limit (#630)
+- **planning**: Read the token budget from the method table for retention (#648)
+- **polar**: Clip level>=2 angles to [0, pi/2] instead of folding (#657)
+- **prefix-cache**: NOT_TRIMMABLE notice no longer claims exact repeats are reused (#661)
+- **profiling**: Count K+V and all heads in the fp16 compression baseline (#628)
+- **profiling**: Stop counting each token once per layer in total_tokens (#629)
+- **qfilters**: Metal eviction breaks ties toward high indices and returns raw scores (#649)
+- **quantizers**: Derive RVQ default residual scale from MSE variance (#625)
+- **rabitq**: Count per-key metadata in compression_ratio (#640)
+- **recommend**: Model key-only ratios and streaming window in KV estimate (#638)
+- **recommend**: Only recommend registered, servable methods (#632)
+- **routing**: Charge the clamped shard count at CacheRoute admission (#646)
+- **routing**: Decay RateEstimator by global time so it measures arrival rate (#645)
+- **spectral**: Sample every KV head during calibration (#643)
+- **spectral**: Validate cached rotations against the model before reuse (#644)
+- **tests**: Skip model_kv_benchmark tests without matplotlib
+- **ui**: Normalise static path with os.path containment check (CodeQL py/path-injection #14)
+- **ui**: Use a monotonic cursor for panel log polling (#635)
+- **vecinfer**: Metal key path averages smooth rows like the MLX twin (#651)
+- **zipcache**: Default zipcache_bytes group_size to the state's (#641)
+- Copyright year is 2026 (first commit is 2026)
+- **evict**: H2O/Keyformer Metal path matches the MLX twin to 1 fp16 ULP, not bit-for-bit (#652)
+- **tests**: Ruff-format two test files
+- **cache**: Don't depend on CPython's exact empty-max() wording (#598)
+
+[Full changelog entry](CHANGELOG.md#v0923-2026-10-03)
+
+## v0.92.2 (2026-10-02)
+
+- **metal**: Accumulate Q.K^T in fp32 in flash/rabitq prefill kernels (#624)
+
+[Full changelog entry](CHANGELOG.md#v0922-2026-10-02)
+
+## v0.92.1 (2026-10-01)
+
+- **cache**: Roll back quantization frontier and stats on trim() (#623)
+
+[Full changelog entry](CHANGELOG.md#v0921-2026-10-01)
+
+## v0.92.0 (2026-10-01)
+
+- Support native system prompts in servers
+- Harden system prompt server integration
+- **a2ats**: De-rotate incoming keys before quantization (#613)
+- **a2ats**: Override trim() to rewind _next_position and byte counters (#614)
+- **cache**: Adapt to mlx_lm 0.32's state/from_state contract change
+- **cache**: Preserve input dtype instead of hardcoding fp16 storage (#622)
+- **cache**: Reject unwired observers/bit_width_outlier in KVCacheFactory.create (#633)
+- **gear**: Swap quantize_base axis branches — keys get per-channel quant (#615)
+- **metal**: Guard D>256 and fix GQA head mapping in fused RVQ attend (#619)
+- **planning**: Stop crediting phantom memory savings in the estimator (#620)
+- **quantizers**: Reject codebook sizes that overflow uint8 indices (#621)
+- **spectral**: Rescale per-block RMS to codebook std instead of abs-max (#617)
+- **transfer**: Look up CrossModelMapper layers by target_layer id (#642)
+- **transfer**: Map selected source-layer positions back to layer ids (#618)
+- **vecinfer**: Handle memory-bound attention masks (#612)
+- **vecinfer**: Repeat smooth factors per KV group for GQA queries (#616)
+- Format system prompt server changes
+- Restore ruff baseline after rebase
+- **cache**: Cover post-eviction RoPE positions for issue 611
+
+[Full changelog entry](CHANGELOG.md#v0920-2026-10-01)
+
+## v0.91.24 (2026-09-30)
+
+- **cache**: Defer prefill eviction in eight caches (#610)
+
+[Full changelog entry](CHANGELOG.md#v09124-2026-09-30)
+
+## v0.91.23 (2026-09-30)
+
+- **eviction**: Stop re-rotating H2O/CurDKV survivors on eviction (#609)
+- **deps**: Bump urllib3 from 2.7.0 to 2.8.0
+
+[Full changelog entry](CHANGELOG.md#v09123-2026-09-30)
+
+## v0.91.22 (2026-09-30)
+
+- **rotation**: Drop m=20/28 from Hadamard gate to prevent silent data corruption
+- Correct the fused decode-attend speedup claims against a production baseline
+- **deps**: Bump brace-expansion from 1.1.18 to 1.1.21 in /docs-site
+- **deps**: Bump fast-uri from 3.1.7 to 3.1.8 in /docs-site
+- **deps**: Bump joi from 17.13.6 to 17.13.8 in /docs-site
+- **deps-dev**: Bump undici from 7.29.0 to 7.30.0 in /docs-site
+
+[Full changelog entry](CHANGELOG.md#v09122-2026-09-30)
+
+## v0.91.21 (2026-09-30)
+
+- **cache**: Defer SnapKV eviction for later prefill chunks so the mask matches
+- **metal**: Shrink scalar_predecoded_attend's merge buffer so autotuned nsg fits
+- **roofline**: Resolve scalar-quantize headroom question at larger N
+
+[Full changelog entry](CHANGELOG.md#v09121-2026-09-30)
+
+## v0.91.20 (2026-09-30)
+
+- **ci**: Pin ruff to 0.16.7 across CI, pre-commit, and pyproject; reformat repo
+- **scripts**: Drop tomllib from sync_release_badges.py, breaking 3.10 collection
+- **tests**: Move CLI/recommender drift test out of the no-MLX tree
+
+[Full changelog entry](CHANGELOG.md#v09120-2026-09-30)
+
+## v0.91.19 (2026-09-30)
+
+- **cache**: Skip GEAR's low-rank correction when it can't pay for itself at decode
+- **cache**: Skip GEAR's SVD dispatch when the low-rank correction can't be profitable
+- Add Sphinx API reference for Read the Docs
+- Drop comment on the docs optional-dependency group
+- Link the Read the Docs API reference from README
+- Simplify wording of pyproject.toml comments
+
+[Full changelog entry](CHANGELOG.md#v09119-2026-09-30)
+
+## v0.91.18 (2026-09-29)
+
+- **cache**: Batch AnchorKV's per-head prefill compression across B*H (#567)
+- **cache**: Batch ChunkKV's per-head eviction/reuse dispatch across B*H
+- **cache**: Batch CurDKV's per-head leverage-score eviction dispatch across B*H
+- **cache**: Batch CurDKV's per-head leverage-score eviction dispatch across B*H (#565)
+- **cache**: Batch GEAR's Pass 3 low-rank add + sparse-outlier scatter across B*H (#570)
+- **cache**: Batch MiniCache's per-head SLERP merge/reconstruct across B*H
+- **cache**: Batch NestedKV's per-head prefill scoring + decode append across B*H (#568)
+- **cache**: Batch SVDq's and KVTC's per-head SVD basis fit across heads (#569)
+
+[Full changelog entry](CHANGELOG.md#v09118-2026-09-29)
+
+## v0.91.17 (2026-09-29)
+
+- **cache**: Batch CaM's per-head eviction/merge dispatch across B*H
+
+[Full changelog entry](CHANGELOG.md#v09117-2026-09-29)
+
+## v0.91.16 (2026-09-29)
+
+- **cache**: Batch MorphKV's per-head dispatch + recent-window loop across B*H
+- **cache**: Batch PALU's per-head group projection/reconstruction across heads
+- **cache**: Batch SVDq's per-head project/quantize/reconstruct across heads
+
+[Full changelog entry](CHANGELOG.md#v09116-2026-09-29)
+
+## v0.91.15 (2026-09-28)
+
+- **cache**: Batch AgeTiered's per-group requantization across B*H
+- **cache**: Batch Keyformer's per-head eviction dispatch across B*H
+- **cache**: Batch KVzip's per-head eviction dispatch across B*H
+- **cache**: Batch SqueezeAttention's per-head eviction dispatch across B*H
+
+[Full changelog entry](CHANGELOG.md#v09115-2026-09-28)
+
+## v0.91.14 (2026-09-28)
+
+- **cache**: Batch AMC's per-token saliency, tiering, and compression across B*H
+
+[Full changelog entry](CHANGELOG.md#v09114-2026-09-28)
+
+## v0.91.13 (2026-09-28)
+
+- **cache**: Batch CacheGen's per-head quant/dequant/entropy accounting across B*H
+- **cache**: Batch Kitty's per-head channel ranking + mixed-precision quant across B*H
+
+[Full changelog entry](CHANGELOG.md#v09113-2026-09-28)
+
+## v0.91.12 (2026-09-28)
+
+- **cache**: Default SnapKV to batched near-tie-verified attention scoring
+
+[Full changelog entry](CHANGELOG.md#v09112-2026-09-28)
+
+## v0.91.11 (2026-09-28)
+
+- **netlify**: Stop building preview on every PR regardless of path
+- Clarify citation is appreciated (not license-required) + authorship policy
+- Research-friendly citation clarity + contributor authorship policy
+- Tighten MIT attribution wording per review, align GOVERNANCE/CONTRIBUTORS
+
+[Full changelog entry](CHANGELOG.md#v09111-2026-09-28)
+
+## v0.91.10 (2026-09-28)
+
+- **cache**: Batch PyramidKV attention scoring and output stacking across B*H
+- **pyramidkv**: Add bh=256..1024 benchmark points
+- **pyramidkv**: Expand batched-scoring benchmark to full H sweep
+- **readme**: Add Citation section with BibTeX entry
+- **readme**: Fix citation year to 2026
+
+[Full changelog entry](CHANGELOG.md#v09110-2026-09-28)
+
+## v0.91.9 (2026-09-27)
+
+- **cache**: #7 batch L2NormKVCache update across B*H
+
+[Full changelog entry](CHANGELOG.md#v0919-2026-09-27)
+
+## v0.91.8 (2026-09-26)
+
+- **cache**: #6 batch RocketKVKVCache decode-step paged-summary updates
+
+[Full changelog entry](CHANGELOG.md#v0918-2026-09-26)
+
+## v0.91.7 (2026-09-26)
+
+- **cache**: #5 batch XKVCache project/quantize/reconstruct across B*H
+- **netlify**: Skip build unless landing/ or docs-site/ changed
+- **deps**: Bump image-size from 2.0.2 to 2.0.4 in /docs-site
+
+[Full changelog entry](CHANGELOG.md#v0917-2026-09-26)
+
+## v0.91.6 (2026-09-25)
+
+- **cache**: #1 replace ZipCache saliency_mask .tolist() sync with array scatter
+- **cache**: #2 vectorize ZipCache compress row gather via fancy indexing
+- **cache**: #3 vectorize ZipCache reconstruct scatter via fancy indexing
+- **cache**: #4 batch ZipCache compress/reconstruct across B*H
+- **cache**: Vectorize ZipCache saliency routing and batch B*H compress/reconstruct
+- Untrack paper/ (keep locally, ignore going forward)
+
+[Full changelog entry](CHANGELOG.md#v0916-2026-09-25)
+
+## v0.91.5 (2026-09-24)
+
+- **cache**: Batch RocketKV stage-1 SnapKV eviction across B*H
+- **cache**: Coalesce NSNQuant chunk flushes into one write per tensor
+- **cache**: Run NSNQuant VQ nearest-centroid search as one flat GEMM
+
+[Full changelog entry](CHANGELOG.md#v0915-2026-09-24)
+
+## v0.91.4 (2026-09-24)
+
+- **cache**: Batch XQuant anchor/reuse quantization across B*H
+
+[Full changelog entry](CHANGELOG.md#v0914-2026-09-24)
+
+## v0.91.3 (2026-09-24)
+
+- **cache**: Cut redundant numpy round-trip + dtype casts in CurDKV hot path
+- **cache**: Reuse precomputed base dequant in GEAR's per-head reconstruct
+- **cache**: Vectorize ChunkKV chunk-score pooling, cut redundant dtype casts
+- Fix README badge/link issues and a broken benchmark CLI example
+- **landing**: Update Plausible analytics site ID
+
+[Full changelog entry](CHANGELOG.md#v0913-2026-09-24)
+
+## v0.91.2 (2026-09-22)
+
+- Bound RateEstimator memory growth via optional max_owners cap
+- Eliminate self-recursive make_cache probe in KVCacheBuilder.for_model
+- Eliminate serve.py cold-start recursive cache rebuild (#506)
+- Untrack .bench_tmp/ scratch output and fix gitignore glob
+- Batch AdaKV's B×H loop and gate per-step recomputation (#504)
+- Batch GEAR's SVD and base group-quant across B×H (#504)
+- Batch KVQuant's B×H loop and remove per-Lloyd-Max-iteration eval (#504)
+- Correct M4 bandwidth table entry, warm up measure_bandwidth_gbps (#509)
+- Fix PoolBackedKVCache default growth step + superlinear free_all (#510)
+- Memoize TurboQuantRVQ's codebook construction (#508)
+- Register ahead-of-time warmer for turboquant_rvq's fused Metal kernel (#507)
+- Add local demo video to README
+- Add terse per-version RELEASE_NOTES.md generated from CHANGELOG.md
+- Backfill docstrings in cachegen_cache.py, adakv_cache.py, gear_cache.py
+- Backfill docstrings in coordinator files (chunkkv, xkv, squeeze, minicache, xquant)
+- Backfill docstrings in kivi_cache.py, tova_cache.py, snapkv_cache.py
+- Backfill docstrings in kvquant_cache.py, a2ats_cache.py
+- Backfill docstrings in kvtc_cache.py
+- Backfill docstrings in minicache_cache.py, vecinfer_cache.py
+- Backfill docstrings in palu_cache.py
+- Backfill docstrings in registry.py, nsnquant_cache.py, svdq_cache.py
+- Backfill docstrings in turboquant_rvq_cache.py, xkv_cache.py
+- Backfill docstrings in xquant_cache.py, rocketkv_cache.py, kitty_cache.py
+- Backfill docstrings in zipcache_cache.py, skvq_cache.py
+- Backfill docstrings on benchmarks/*.py (#483)
+- Backfill docstrings on cache/*.py accounting properties
+- Backfill docstrings on cache/*.py accounting properties (#482)
+- Backfill NpyArtifactStore docstrings (#481)
+- Backfill remaining docstrings (profiling, memory, codebooks, planning, cli, quantizers, handlers) (#484)
+- Label AutoOptimizer/CacheRoutePlanner as preview APIs
+- Replace local demo video with YouTube embed link
+- Use a clickable thumbnail for the local demo video
+- Add scoped ruff D-rule check for CLI/UI/artifact-store docstrings
+- Add end-to-end contract tests for Quantizer/KVCache/ArtifactStore
+- Add missing Metal skip guard to test_pyramidkv_evict.py
+
+[Full changelog entry](CHANGELOG.md#v0912-2026-09-22)
+
+## v0.91.1 (2026-09-21)
+
+- **deps**: Split dev extra to exclude release tooling
+- Add typing status section to CONTRIBUTING.md
+- **copyright-watch**: Guard against a missing RESEND_API_KEY secret
+
+[Full changelog entry](CHANGELOG.md#v0911-2026-09-21)
+
 ## v0.91.0 (2026-09-21)
 
 - **planning**: Implement automatic KV cache strategy selection (RFC #469)

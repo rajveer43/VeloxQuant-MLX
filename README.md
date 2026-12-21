@@ -66,7 +66,7 @@ These are representative measurements, not universal guarantees. Read each cavea
 |---|---:|---|
 | VecInfer key-cache compression | **Up to 16×** | 1-bit keys, `head_dim=128`; key bytes only; requires user-trained codebooks. Throughput can fall substantially on some models. |
 | RVQ-1bit key compression | **7.5×** | Key ratio without calibration; values remain fp16. |
-| VecInfer Metal quantization | **Up to 14.7× faster** | `quantize_vq`, measured at sequence length 2,048; speedup varies by workload. |
+| VecInfer Metal quantization | **Up to 14.7× faster** | `quantize_vq`, measured at sequence length 8,192 in the kernel table; speedup varies by workload. |
 | `quantize_vq` peak scratch memory | **729 MB → 12 MB** | One operation at the Falcon3-7B shape; transient scratch reduction, not KV-cache memory reduction. |
 | Qwen2.5-7B VecInfer throughput | **21.5 vs. 21.0 tok/s** | VecInfer-1bit vs. fp16 in one 200-token-prompt run; other models can lose throughput. |
 | Models validated | **12** | The cross-model throughput table below reports 6 representative models from a 10-model study. |
@@ -412,12 +412,12 @@ The source writeups are also in [`blogs/`](blogs/).
 
 ## References
 
-The 43 methods are adapted from published papers, with deviations documented. The project README reports 39 peer-reviewed venue references and 2 preprint exceptions. The complete bibliography and per-method provenance are in [`CITATIONS.md`](CITATIONS.md).
+The 43 methods are adapted from published papers, with deviations documented. The bibliography identifies venue status and documents preprint exceptions. The complete bibliography and per-method provenance are in [`CITATIONS.md`](CITATIONS.md).
 
 Selected references:
 
 - [TurboQuant (ICLR 2026)](https://arxiv.org/abs/2504.19874)
-- [VecInfer (2024)](https://arxiv.org/abs/2510.06175)
+- [VecInfer](https://arxiv.org/abs/2510.06175)
 - [RaBitQ (SIGMOD 2024)](https://arxiv.org/abs/2402.02855)
 - [CommVQ (ICML 2025)](https://arxiv.org/abs/2506.18879)
 - [KVzip (NeurIPS 2025)](https://arxiv.org/abs/2505.23416)

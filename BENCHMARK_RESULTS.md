@@ -186,7 +186,7 @@ For Llama-3.2-3B at 200 tokens:
 **fp16 KV cache per layer:**
 ```
 8 KV heads × 128 head_dim × 2 bytes (fp16) × 2 (K+V) × 200 tokens = 819,200 bytes/layer
-× 28 layers = 22,937,600 bytes ≈ 22.4 MB
+× 28 layers = 22,937,600 bytes ≈ 22.9 MB (21.9 MiB)
 ```
 
 **TurboQuant 4-bit key storage per layer (keys only):**
@@ -262,10 +262,10 @@ git clone <repo>
 pip install -e .
 
 # Run the benchmark
-python benchmark_kv.py
+python benchmark_scripts/benchmark_kv.py
 ```
 
-The benchmark script is at [`benchmark_kv.py`](benchmark_kv.py). It runs all four configurations sequentially and prints a summary table.
+The benchmark script is at [`benchmark_scripts/benchmark_kv.py`](benchmark_scripts/benchmark_kv.py). It runs all four configurations sequentially and prints a summary table.
 
 ---
 
