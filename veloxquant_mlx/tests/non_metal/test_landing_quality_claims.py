@@ -1,8 +1,16 @@
 from pathlib import Path
 
+import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 LANDING = ROOT / "landing"
+
+# landing/ is a repo-checkout asset, not part of the sdist (MANIFEST.in only
+# ships veloxquant_mlx/tests). Now that this file lives under the packaged test
+# tree, an unpacked sdist would otherwise fail here instead of skipping.
+pytestmark = pytest.mark.skipif(
+    not LANDING.is_dir(), reason="landing/ not present (running from an sdist, not a checkout)"
+)
 
 
 def test_landing_uses_measured_quality_claims_with_named_baselines():

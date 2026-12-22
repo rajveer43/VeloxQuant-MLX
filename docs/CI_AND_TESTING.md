@@ -3,65 +3,88 @@
 VeloxQuant-MLX targets **Apple Silicon** (M1+). End-to-end `mlx_lm`
 generation and Metal kernel parity tests need a real Mac GPU.
 
-## Two test directories, and why
+## One test tree, with a `non_metal/` subdirectory
 
-The repo has two, separately-run test trees:
+All tests live under `veloxquant_mlx/tests/`. It is run two ways:
 
-| Directory | Suite | Runner | Run via |
+| Selection | Suite | Runner | Run via |
 | --- | --- | --- | --- |
-| `veloxquant_mlx/tests/` | Main suite (MLX-dependent) | `macos-15` (Apple Silicon) | `pytest` (`testpaths` in `pyproject.toml`); on every push/PR to `master` via `.github/workflows/mlx-tests.yml`, and again as a release gate in `release.yml` |
-| `tests/non_metal/` | Pure-Python, MLX-free tests | `ubuntu-latest` | `.github/workflows/non-metal-unit.yml` |
+| `veloxquant_mlx/tests/` (everything) | Main suite, MLX-dependent | `macos-15` (Apple Silicon) | `pytest` (`testpaths` in `pyproject.toml`); on every push/PR to `master` via `.github/workflows/mlx-tests.yml`, and again as a release gate in `release.yml` |
+| `veloxquant_mlx/tests/non_metal/` (subset) | Pure-Python, MLX-free tests | `ubuntu-latest` | `.github/workflows/non-metal-unit.yml` |
 
-This split is **intentional, not a stray duplicate** — do not merge the two
-directories or delete `tests/non_metal/` as "cleanup."
+On a Mac the plain `pytest` run includes `non_metal/` too; the Linux job runs
+only that subdirectory.
 
-**Why `tests/non_metal/` has to live outside `veloxquant_mlx/`:** collecting
-any module under `veloxquant_mlx/` triggers `veloxquant_mlx/__init__.py`,
-which imports `mlx`. `mlx` only installs/runs on Apple Silicon, so any test
-file under `veloxquant_mlx/tests/` requires the expensive `macos-15` runner
-just to be *collected*, even if the test itself never touches MLX. Modules
-that are genuinely pure Python (e.g. `veloxquant_mlx/tools/mac_recommender.py`,
-a RAM/method recommender with no MLX dependency) can still get fast, cheap
-CI coverage by keeping their tests in `tests/non_metal/` instead, loaded via
-`importlib.util.spec_from_file_location` (not a normal import) specifically
-to avoid pulling in `veloxquant_mlx/__init__.py`'s import chain. This keeps
-`non-metal-unit.yml` running on a plain `ubuntu-latest` runner with no `mlx`
-install at all.
+### The `non_metal/` subdirectory
 
-`pyproject.toml`'s `testpaths = ["veloxquant_mlx/tests"]` means a plain
-`pytest` invocation at the repo root never picks up `tests/non_metal/` — only
-the dedicated `non-metal-unit` workflow does, with explicit isolation flags
-(`--noconftest --import-mode=importlib -c /dev/null -o addopts=`) so it
-doesn't pick up the project's own pytest config.
+Collecting anything under `veloxquant_mlx/` normally triggers
+`veloxquant_mlx/__init__.py`, which imports `mlx`. `mlx` only installs/runs on
+Apple Silicon, so an ordinary test file under `veloxquant_mlx/tests/` needs the
+expensive `macos-15` runner just to be *collected*, even if it never touches
+MLX. `non_metal/` is set up so that does not happen. Three things make it work,
+and **all three are load-bearing**:
+
+1. **No `__init__.py` in `non_metal/`.** Its parents (`veloxquant_mlx/tests/`,
+   `veloxquant_mlx/`) do have one. A directory without `__init__.py` is not a
+   package, so pytest does not try to import the test files through the
+   package. `test_non_metal_isolation.py` fails if one is added.
+2. **Tests load the module under test by file path**, via
+   `importlib.util.spec_from_file_location`, not `from veloxquant_mlx... import`.
+   Follow `test_mac_recommender.py`.
+3. **The Linux job passes `--confcutdir=veloxquant_mlx/tests/non_metal`.**
+   Since pytest 8, every ancestor directory that has an `__init__.py` becomes a
+   `Package` node whose setup *imports* that `__init__.py`. Without
+   `--confcutdir`, pytest walks up from `non_metal/` into `veloxquant_mlx/` and
+   imports `veloxquant_mlx/__init__.py` (and so `mlx`) at test setup, and every
+   test errors. The job also passes `--noconftest --import-mode=importlib -c
+   /dev/null -o addopts=` so it ignores the project's own pytest config.
+
+If your module needs a stand-in for a `veloxquant_mlx` parent package (so a
+`from veloxquant_mlx.x.y import z` inside it resolves), restore every
+`sys.modules` entry you touched to its **prior state** once the module has
+finished loading (see `test_block_pool.py`):
+
+- Leaving a stand-in behind shadows the real package for every other file
+  collected afterward -- #425 was a fake, submodule-less `veloxquant_mlx`
+  leaking past its own file and breaking `test_mac_recommender.py`.
+- Simply *deleting* an entry is also wrong now that this directory is collected
+  in the same session as the real package on macOS: it orphans the real module
+  and a later import makes a second copy, so two distinct exception classes
+  exist and `pytest.raises` stops matching.
+
+To reproduce the Linux job on a Mac (which has `mlx`), put a `sitecustomize.py`
+on `PYTHONPATH` that makes `import mlx` raise `ImportError` (a `sys.meta_path`
+finder whose `find_spec` raises for names `mlx` / `mlx.*`), then run the same
+command as the workflow:
+
+```bash
+PYTHONPATH=/path/to/dir/with/sitecustomize python -m pytest veloxquant_mlx/tests/non_metal/ -q \
+  --confcutdir=veloxquant_mlx/tests/non_metal \
+  --noconftest --import-mode=importlib -c /dev/null -o addopts=
+```
 
 **When adding a new test, choose based on the module under test, not the
 test's own content:**
 
 - If the module you're testing imports `mlx` (directly or transitively,
   including anything under `veloxquant_mlx/` that isn't leaf-level pure
-  Python) → `veloxquant_mlx/tests/`.
+  Python) → put it in the matching topical subdirectory of `veloxquant_mlx/tests/`.
 - If the module is genuinely pure Python with **no** MLX dependency (a CLI
-  tool, config parser, recommender, etc.) → consider adding it to
-  `tests/non_metal/` as well (or instead, if it has no MLX-dependent
-  behavior to test) so it gets cheap, fast Linux coverage. Follow the
-  `importlib.util.spec_from_file_location` loading pattern in
-  `tests/non_metal/test_mac_recommender.py` to avoid importing
-  `veloxquant_mlx/__init__.py`.
-  - If your module needs a stand-in for a `veloxquant_mlx` parent package
-    (so a `from veloxquant_mlx.x.y import z` inside it resolves), remove
-    the stand-in `sys.modules` entries again once your module has finished
-    loading (see `tests/non_metal/test_block_pool.py`). `non-metal-unit.yml`
-    runs every file in this directory in one pytest process, so a stand-in
-    left behind at module-collection time shadows the real package for
-    every other file collected afterward — #425 was exactly this: a fake,
-    submodule-less `veloxquant_mlx` leaking past its own file and breaking
-    `test_mac_recommender.py`'s import of the real package.
+  tool, config parser, recommender, etc.) → put it in `veloxquant_mlx/tests/non_metal/`
+  (or add one there as well) so it also gets cheap Linux coverage, following the
+  loading pattern above. Do **not** add an `__init__.py` there.
+- Test file basenames in `non_metal/` need not be unique against the rest of
+  the tree (e.g. `memory/test_block_pool.py` and `non_metal/test_block_pool.py`
+  coexist), because `non_metal/` is not a package.
+- A `non_metal/` test that reads repo-checkout-only files (`landing/`, `docs/`)
+  must skip when they are absent: the sdist ships `veloxquant_mlx/tests/` but
+  not those directories.
 
 ## What should run where
 
 | Suite | Where | Notes |
 | --- | --- | --- |
-| Pure Python unit tests (no Metal) | Linux CI (`non-metal-unit.yml`) or macOS CI | Examples: `tests/non_metal/test_mac_recommender.py`, `tests/non_metal/test_block_pool.py`, many quantizer math tests under `veloxquant_mlx/tests/` |
+| Pure Python unit tests (no Metal) | Linux CI (`non-metal-unit.yml`) or macOS CI | Examples: `veloxquant_mlx/tests/non_metal/test_mac_recommender.py`, `veloxquant_mlx/tests/non_metal/test_block_pool.py`, many quantizer math tests under `veloxquant_mlx/tests/` |
 | Metal parity / kernel tests (correctness) | GitHub-hosted `macos-15` (via `mlx-tests.yml`, every PR) or any real Apple Silicon | Validated in issue #395: hosted runners expose a genuine, correct — if paravirtualized — Metal device. Selectable via `pytest -m metal` / `-m "not metal"`. |
 | Metal kernel **performance**/timing numbers | Real Apple Silicon only, never hosted runners | The hosted runner's device reports as `"Apple Paravirtual device"` with a synthetic `memory_size`; its timing characteristics are unknown and not assumed representative. See `docs/BENCHMARK_INFRASTRUCTURE_FEASIBILITY.md` Lane B. |
 | End-to-end generation benches | Local macOS / dedicated bare-metal | Scripts under `benchmark_scripts/` and `scripts/validate_kv_memory.py` |
@@ -107,7 +130,7 @@ nothing about the library. 80% is the actual measured source-only figure at
 the time the gate was added (81.5%, #437), rounded down to a floor that
 blocks regression without demanding new tests just to land it.
 
-`tests/non_metal/` is **not** covered by this gate. It runs on `ubuntu-latest`
+`veloxquant_mlx/tests/non_metal/` is **not** covered by the Linux job's coverage (it is, incidentally, part of the macOS run). It runs on `ubuntu-latest`
 with MLX not installed and deliberately never imports `veloxquant_mlx` at all
 (see above) — coverage there would either be permanently near-zero or require
 combining two runners' worth of instrumentation for a number nobody would

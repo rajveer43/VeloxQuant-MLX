@@ -1,7 +1,7 @@
 """Unit tests for the Mac / RAM method recommender (no MLX required).
 
-Lives outside veloxquant_mlx/tests/ on purpose — see
-docs/CI_AND_TESTING.md#two-test-directories-and-why.
+Lives in veloxquant_mlx/tests/non_metal/ (deliberately WITHOUT an
+__init__.py) — see docs/CI_AND_TESTING.md#the-non_metal-subdirectory.
 """
 
 from __future__ import annotations
@@ -12,8 +12,9 @@ from pathlib import Path
 
 import pytest
 
-# Repo-root tests/ so pytest does not import veloxquant_mlx/__init__.py (needs mlx).
-_MOD_PATH = Path(__file__).resolve().parents[2] / "veloxquant_mlx" / "tools" / "mac_recommender.py"
+# Load by file path (parents[2] is the veloxquant_mlx/ package dir) so this never
+# imports veloxquant_mlx/__init__.py, which needs mlx.
+_MOD_PATH = Path(__file__).resolve().parents[2] / "tools" / "mac_recommender.py"
 _SPEC = importlib.util.spec_from_file_location("mac_recommender", _MOD_PATH)
 assert _SPEC and _SPEC.loader
 _mod = importlib.util.module_from_spec(_SPEC)
