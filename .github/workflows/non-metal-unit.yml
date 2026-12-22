@@ -20,12 +20,16 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install pytest only
         run: pip install pytest
-      # Keep tests under repo-root tests/non_metal/ so pytest does not
-      # walk into veloxquant_mlx/ (package __init__ imports mlx). Run the
-      # whole directory, not individual files by name -- naming files
-      # explicitly is how test_block_pool.py went uncovered for a while
-      # despite living right next to test_mac_recommender.py (#425).
+      # These tests live in veloxquant_mlx/tests/non_metal/ (no __init__.py
+      # there, on purpose). pytest builds a Package node for every ancestor
+      # directory that has an __init__.py and imports it at setup, so without
+      # --confcutdir it would walk up into veloxquant_mlx/ and import its
+      # __init__.py, which imports mlx (not installable here). --confcutdir
+      # stops that ancestor walk at non_metal/. Run the whole directory, not
+      # individual files by name -- naming files explicitly is how
+      # test_block_pool.py went uncovered for a while (#425).
       - name: Run non-metal unit tests (no MLX)
         run: >
-          python -m pytest tests/non_metal/ -q
+          python -m pytest veloxquant_mlx/tests/non_metal/ -q
+          --confcutdir=veloxquant_mlx/tests/non_metal
           --noconftest --import-mode=importlib -c /dev/null -o addopts=

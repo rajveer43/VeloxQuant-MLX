@@ -1,10 +1,10 @@
 """Unit tests for the KV-cache block pool allocator (no MLX required).
 
-Lives outside veloxquant_mlx/tests/ on purpose — see
-docs/CI_AND_TESTING.md#two-test-directories-and-why. BlockPoolAllocator
-itself (veloxquant_mlx/memory/block_pool.py) has no MLX dependency, so it
-gets fast, cheap coverage here instead of requiring the Apple Silicon
-runner just to be collected.
+Lives in veloxquant_mlx/tests/non_metal/ (deliberately WITHOUT an
+__init__.py) — see docs/CI_AND_TESTING.md#the-non_metal-subdirectory.
+BlockPoolAllocator itself (veloxquant_mlx/memory/block_pool.py) has no MLX
+dependency, so it is loaded by file path instead of through the package and
+gets fast, cheap coverage on a plain Linux runner.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _load(mod_name: str, rel_path: str):
@@ -31,14 +31,19 @@ def _load(mod_name: str, rel_path: str):
 
 # core.exceptions has no third-party deps; load it first so block_pool's
 # `from veloxquant_mlx.core.exceptions import BlockPoolExhaustedError`
-# resolves against this already-imported stand-in module. The stand-in
-# entries are removed from sys.modules again right after block_pool loads
-# (see below) rather than left behind: leaving them in place would shadow
-# the real `veloxquant_mlx` package for any other test file collected in
-# the same pytest session (e.g. tests/non_metal/test_mac_recommender.py,
-# which does need the real package), making a fake, submodule-less stand-in
-# win the import instead of ever reaching veloxquant_mlx/__init__.py.
-_stand_ins = ["veloxquant_mlx", "veloxquant_mlx.core"]
+# resolves against this already-imported stand-in module. Every sys.modules
+# entry touched here is put back to its prior state right after block_pool
+# loads, rather than left behind or simply deleted:
+#   * leaving the stand-ins in place would shadow the real `veloxquant_mlx`
+#     package for any other test file collected in the same pytest session
+#     (e.g. test_mac_recommender.py, which does need the real package);
+#   * deleting `veloxquant_mlx.core.exceptions` unconditionally would, when
+#     the real package IS already imported (the full macOS suite now collects
+#     this file alongside the MLX tests), orphan the real module and let a
+#     later import create a second copy of it -- two distinct
+#     BlockPoolExhaustedError classes, so `pytest.raises` in other files
+#     would stop matching what the real allocator raises.
+_stand_ins = ["veloxquant_mlx", "veloxquant_mlx.core", "veloxquant_mlx.core.exceptions"]
 _prior_modules = {name: sys.modules.get(name) for name in _stand_ins}
 _exceptions_mod = _load("veloxquant_mlx.core.exceptions", "veloxquant_mlx/core/exceptions.py")
 sys.modules.setdefault("veloxquant_mlx", type(sys)("veloxquant_mlx"))
@@ -47,10 +52,6 @@ sys.modules["veloxquant_mlx.core.exceptions"] = _exceptions_mod
 
 _block_pool = _load("block_pool", "veloxquant_mlx/memory/block_pool.py")
 
-# Undo the stand-ins now that block_pool.py has finished importing against
-# them, so this file doesn't leak a fake `veloxquant_mlx` into sys.modules
-# for the rest of the pytest process.
-del sys.modules["veloxquant_mlx.core.exceptions"]
 for _name in _stand_ins:
     if _prior_modules[_name] is None:
         sys.modules.pop(_name, None)

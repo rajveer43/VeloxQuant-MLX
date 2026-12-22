@@ -176,11 +176,11 @@ correctness requirement.
 End-to-end `mlx_lm` generation benches require Apple Silicon and are run
 locally.
 
-The repo has two, deliberately separate test directories —
-`veloxquant_mlx/tests/` (MLX-dependent, requires Apple Silicon) and
-`tests/non_metal/` (pure Python, MLX-free, runs on plain Linux CI). See
-[`docs/CI_AND_TESTING.md`](docs/CI_AND_TESTING.md#two-test-directories-and-why)
-for why the split exists and which one a new test belongs in.
+All tests live under `veloxquant_mlx/tests/`. Most need Apple Silicon (MLX);
+the pure-Python, MLX-free ones live in `veloxquant_mlx/tests/non_metal/` and
+also run on plain Linux CI. See
+[`docs/CI_AND_TESTING.md`](docs/CI_AND_TESTING.md#the-non_metal-subdirectory)
+for why that subdirectory is special and which place a new test belongs in.
 
 ## Submitting changes
 

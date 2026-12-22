@@ -168,7 +168,7 @@ def test_cli_argparse_choices_match_recommender():
     # for --chip and --ram-gb must not drift from mac_recommender.py's own
     # ChipFamily / ALLOWED_RAM_GB. Lives here (not tests/non_metal/) because
     # recommend.py imports veloxquant_mlx.planning, which is not leaf-level
-    # pure Python -- see docs/CI_AND_TESTING.md#two-test-directories-and-why.
+    # pure Python -- see docs/CI_AND_TESTING.md#the-non_metal-subdirectory.
     assert set(recommend_cli._CHIP_CHOICES) == {"M1", "M2", "M3", "M4"}
     assert set(recommend_cli.ALLOWED_RAM_GB) == set(mac_recommender.ALLOWED_RAM_GB)
     assert set(recommend_cli.MODEL_WEIGHT_GB_4BIT) == set(mac_recommender.MODEL_WEIGHT_GB_4BIT)

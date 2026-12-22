@@ -6,6 +6,18 @@ one-line-per-entry summary instead, see [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ## [Unreleased]
 
+### Changed
+
+**All tests now live under `veloxquant_mlx/tests/`** — the repo-root
+`tests/non_metal/` directory moved to `veloxquant_mlx/tests/non_metal/` so there
+is a single test tree. The directory deliberately has no `__init__.py`, and the
+`non-metal-unit` workflow now passes `--confcutdir=veloxquant_mlx/tests/non_metal`
+so the Linux job still never imports `veloxquant_mlx/__init__.py` (and `mlx`).
+`test_block_pool.py` now restores `sys.modules` to its prior state instead of
+deleting entries, so it is safe to collect alongside the real package on macOS.
+`test_landing_quality_claims.py` skips when `landing/` is absent (sdist). See
+`docs/CI_AND_TESTING.md#the-non_metal-subdirectory`.
+
 ### Added
 
 **Opt-in packed storage for KIVI** — `KVCacheConfig(method="kivi",
