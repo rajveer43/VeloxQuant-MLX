@@ -5,3 +5,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # init/analyze must stay on the same version or CodeQL fails with a version-skew error.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
