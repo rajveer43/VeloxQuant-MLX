@@ -5,6 +5,24 @@ quantization library for `mlx_lm` on Apple Silicon, and contributions of all
 kinds are welcome: bug reports, new quantization methods, benchmarks on
 additional models, documentation, and performance work.
 
+## Your first contribution
+
+1. Read [the code of conduct](CODE_OF_CONDUCT.md) and
+   [governance](GOVERNANCE.md).
+2. Pick a documentation improvement or an issue that interests you. Ask in the
+   issue if you would like to work on it or need help getting started.
+3. Fork the repository, create a branch, and make your change.
+4. Run the checks relevant to your change and open a pull request. Describe
+   what changed, how you checked it, and any checks you could not run.
+5. The maintainer reviews the PR and may request changes. You can update the
+   same branch to respond to feedback. Review time depends on availability.
+
+Documentation, issue triage, and review are welcome contributions. You can
+participate in these without owning an Apple Silicon Mac.
+
+For Google Summer of Code planning, see the
+[2027 ideas draft](docs/GSOC_2027_IDEAS.md) and [mentoring notes](docs/MENTORING.md).
+
 If you're planning a substantial research or implementation contribution
 (a new compression method, a nontrivial correctness fix, cross-hardware
 benchmark infrastructure) and care how that translates into acknowledgement
@@ -33,7 +51,7 @@ Maintainers may apply these labels (create them in the GitHub UI as needed):
 - `bug`, `enhancement`, `docs`, `validation`, `metal`, `good first issue`
 - `method:*` for work tied to a specific algorithm (e.g. `method:rvq`)
 
-Do not add a heavy project board until issue volume justifies it.
+Issues and pull requests currently serve as the project’s planning tools.
 
 ## Reporting bugs and requesting features
 
@@ -182,13 +200,29 @@ also run on plain Linux CI. See
 [`docs/CI_AND_TESTING.md`](docs/CI_AND_TESTING.md#the-non_metal-subdirectory)
 for why that subdirectory is special and which place a new test belongs in.
 
+### Without Apple Silicon
+
+The non-Metal CI job runs a limited set of tests on Linux. In a separate
+Python environment with `pytest` installed, run
+
+```bash
+python -m pytest veloxquant_mlx/tests/non_metal/ -q \
+  --confcutdir=veloxquant_mlx/tests/non_metal \
+  --noconftest --import-mode=importlib -c /dev/null -o addopts=
+```
+
+The full MLX suite requires Apple Silicon. If you cannot run it locally,
+describe that in your PR and use the macOS CI results for feedback. For
+docs-only changes, check the links and examples you touched.
+
 ## Submitting changes
 
 1. Open or reference an issue for non-trivial work.
 2. Fork (if needed) and create a feature branch
    (`chore/...`, `docs/...`, `feat/...`, `fix/...`).
 3. Make your change with accompanying tests and documentation.
-4. Ensure the full test suite passes locally.
+4. Run the applicable checks locally where possible. If Apple Silicon is
+   unavailable, note which checks need macOS CI.
 5. Open a pull request describing the change and, for any performance or
    compression claim, the committed `results.json` it traces to. We do not
    merge numbers that are not reproducible from a script in the repository.

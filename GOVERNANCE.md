@@ -6,6 +6,11 @@ VeloxQuant-MLX is currently maintained by
 [rajveer43](https://github.com/rajveer43). The maintainer makes final decisions
 on architecture, releases, and merges.
 
+The project currently has one active contributor, who is also the maintainer.
+Community members can participate through issues, reviews, documentation,
+testing, and code contributions. See [CONTRIBUTING.md](CONTRIBUTING.md) for
+the first-contribution process.
+
 ## Decision Making
 
 For routine contributions (bug fixes, documentation, benchmark additions) the
@@ -30,6 +35,14 @@ Policy](#authorship--acknowledgement-policy) below.
 Co-maintainers may be added if the project grows to a scale where a single
 maintainer is a bottleneck. This will be announced in the repository. There is
 no formal path to apply — the maintainer will reach out directly.
+
+Interested contributors may also express interest in helping with reviews or
+maintenance in a public issue. Any change in maintainer responsibilities will
+be documented here when agreed. Until then, final decisions remain with the
+current maintainer.
+
+See [mentoring and community participation](docs/MENTORING.md) for current
+capacity and the proposed approach to mentoring.
 
 ## Releases
 

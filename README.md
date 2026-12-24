@@ -382,6 +382,10 @@ Additional project records:
 
 **Maintainership:** The project currently has one active contributor, [rajveer43](https://github.com/rajveer43), who is also the maintainer. This creates a key-person risk for production evaluations. The [governance document](GOVERNANCE.md) explains how contributors can participate and how co-maintainers may be added.
 
+For first contributions, see the [contribution guide](CONTRIBUTING.md).
+The [mentoring notes](docs/MENTORING.md) and [GSoC 2027 ideas draft](docs/GSOC_2027_IDEAS.md)
+describe the project's current mentoring capacity and proposed projects.
+
 Linting, the non-Metal unit suite, and the full MLX/Metal suite run on CI for every PR and push to `master`. The release workflow runs the full suite again as its release gate. Metal tests use a GitHub-hosted macOS runner with a paravirtual Metal device to check correctness, not performance. Performance measurements come from real hardware.
 
 Independent project listings:
