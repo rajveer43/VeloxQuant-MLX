@@ -1,12 +1,11 @@
 # Citations
 
 Full bibliography for VeloxQuant-MLX's 43 compression methods. Each is an
-adaptation of a published paper, with the venue stated per entry; entries
+adaptation of a research paper, with the venue stated per entry; entries
 marked "preprint" or "unreviewed" have no verified peer-reviewed venue.
 NestedKV-adapted, AMC-adapted, and AnchorKV-adapted are one-time, stated
-exceptions adapted from unpublished arXiv preprints — see their entries below and
-`paper/research/surveys/NEW_METHOD_SURVEY_V21.md` /
-`NEW_METHOD_SURVEY_V22.md` for the full rationale.
+exceptions adapted from arXiv preprints. Their entries below describe the
+exceptions and the implementation differences.
 Each method's page on the
 [documentation site](https://veloxquant.dev/docs/algorithms/overview)
 states its specific adaptation and limitations. This file is the consolidated
