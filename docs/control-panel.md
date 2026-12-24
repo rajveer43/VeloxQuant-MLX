@@ -185,23 +185,7 @@ The default serving method is `turboquant_rvq`.
 
 The control panel separates server management from model inference.
 
-```text
-Browser
-   |
-   | HTTP
-   v
-Control Panel
-   |
-   | Process management
-   v
-VeloxQuant CLI
-   |
-   v
-MLX Inference Server
-   |
-   v
-VeloxQuant KV Cache
-```
+![VeloxQuant control panel architecture: the browser talks over HTTP to the Control Panel, which manages processes through the VeloxQuant CLI, which launches the MLX inference server, which uses the VeloxQuant KV cache.](assets/control-panel-architecture.png)
 
 The control panel manages the inference process rather than running model inference itself.
 
@@ -241,18 +225,7 @@ The control panel includes three main sections:
 
 The server follows these states:
 
-```text
-Stopped
-   |
-   v
-Starting
-   |
-   v
-Running
-   |
-   v
-Stopped
-```
+![Server lifecycle: Stopped, then Starting, then Running, then back to Stopped.](assets/control-panel-server-lifecycle.png)
 
 If the inference process exits unexpectedly, the panel reports an error and retains the available logs.
 
