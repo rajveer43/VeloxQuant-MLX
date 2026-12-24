@@ -1,6 +1,6 @@
 # Control Panel — Enhancement Plan
 
-Status: **proposed** · Builds on [#37](https://github.com/rajveer43/VeloxQuant-MLX/pull/37) · Targets [#35](https://github.com/rajveer43/VeloxQuant-MLX/issues/35), [#36](https://github.com/rajveer43/VeloxQuant-MLX/issues/36)
+Status: **partially shipped.** Slice 1 (§2, §3, §6) is in the panel; slice 2 (§4, §5) and slice 3 (§7) are not built · Builds on [#37](https://github.com/rajveer43/VeloxQuant-MLX/pull/37) · Targets [#35](https://github.com/rajveer43/VeloxQuant-MLX/issues/35), [#36](https://github.com/rajveer43/VeloxQuant-MLX/issues/36)
 
 What to build next on the shipped panel, ordered by value per unit of risk. Every
 item below was checked against the current tree; findings that change the plan
@@ -71,7 +71,7 @@ that shows what VeloxQuant does" — which is #33's actual differentiator.
 
 ---
 
-## 2. Method browser and presets (#35)
+## 2. Method browser and presets (#35) — shipped
 
 The registry already carries family, tier, blurb, config fields, deviation notes
 and docs URL. Today the panel shows a dropdown. This surfaces what's already there.
@@ -97,7 +97,7 @@ frontend. No backend risk — the registry is already probed and tested.
 
 ---
 
-## 3. Measured memory panel (#36, partial)
+## 3. Measured memory panel (#36, partial) — shipped
 
 The highest-value honesty upgrade available, and it needs no new library work.
 
@@ -125,7 +125,7 @@ That last row is the one that keeps the panel honest across all 35 methods.
 
 ---
 
-## 4. `/v1/kv/stats` and live telemetry (#36)
+## 4. `/v1/kv/stats` and live telemetry (#36) — not built
 
 Depends on #3 landing first, since the presentation rules are what make the
 numbers safe to show.
@@ -158,7 +158,7 @@ generation is worse than no telemetry.
 
 ---
 
-## 5. Built-in chat tester
+## 5. Built-in chat tester — not built
 
 Currently a user must leave the panel and write `curl` to see anything work. A
 small chat box closes the loop inside the product, and — combined with §3 — lets
@@ -170,7 +170,7 @@ markdown rendering.
 
 ---
 
-## 6. Model picker from local cache (cheap win)
+## 6. Model picker from local cache (cheap win) — shipped
 
 `huggingface_hub.scan_cache_dir()` enumerates already-downloaded models. Populate
 the datalist from it, showing size on disk, and mark ids that are cached.
@@ -201,13 +201,13 @@ covers well.
 ## 8. Sequencing
 
 ```
-Slice 1 (additive, no core changes)
+Slice 1 (additive, no core changes) — SHIPPED
   §6 model picker  →  §2 method browser  →  §3 measured memory
                                                   ↓
-Slice 2 (needs a server-side endpoint)
+Slice 2 (needs a server-side endpoint) — NOT BUILT
   §4 /v1/kv/stats  →  live telemetry  →  §5 chat tester
                                                   ↓
-Slice 3 (product decisions, not engineering)
+Slice 3 (product decisions, not engineering) — NOT BUILT
   §7 native shell (needs signing decision) · multi-server · benchmarks
 ```
 
