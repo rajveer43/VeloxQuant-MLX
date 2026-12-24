@@ -2,10 +2,11 @@
 
 ## Documentation
 
-Start with the official docs at
-<https://veloxquant.dev/docs/>. They cover installation, all
-supported quantization algorithms, API reference, and integration guides for
-`mlx_lm`.
+Start at the official documentation site, <https://veloxquant.dev/>.
+For a first run, follow the [quickstart](https://veloxquant.dev/docs/getting-started/quickstart).
+The docs also cover installation, supported algorithms, the API reference,
+and integration guides for `mlx_lm`.
+For generated API documentation, visit the [Read the Docs reference](https://veloxquant-mlx.readthedocs.io/en/latest/).
 
 ## Reporting a Bug
 
