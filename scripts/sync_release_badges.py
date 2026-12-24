@@ -5,7 +5,7 @@ after python-semantic-release has already bumped pyproject.toml and tagged
 the release, so the version this script reads is the new one.
 
 What is synced automatically:
-  README.md            — tests badge, changelog-version badge
+    README.md            — changelog-version badge
   landing/index.html   — "New in <version>:" in the meta description,
                          the "<n>/<n> tests passing" spec-list claim,
                          the hero badge's "v<version>" prefix (#hero-badge
@@ -82,22 +82,15 @@ def _live_test_count() -> int:
     return int(match.group(1))
 
 
-def _sync_readme(version: str, test_count: int) -> None:
+def _sync_readme(version: str) -> None:
     text = README.read_text()
 
-    text, n_tests = re.subn(
-        r"badge/tests-\d+%20passing-",
-        f"badge/tests-{test_count}%20passing-",
-        text,
-    )
     text, n_changelog = re.subn(
         r"badge/changelog-[\d.]+-",
         f"badge/changelog-{version}-",
         text,
     )
 
-    if n_tests == 0:
-        _warn("tests badge pattern not found in README.md, skipping")
     if n_changelog == 0:
         _warn("changelog badge pattern not found in README.md, skipping")
 
@@ -248,7 +241,7 @@ def main() -> None:
     version = _current_version()
     test_count = _live_test_count()
 
-    _sync_readme(version, test_count)
+    _sync_readme(version)
     _sync_landing_html(version, test_count)
     _sync_landing_pill(version)
     _sync_landing_versions(version)

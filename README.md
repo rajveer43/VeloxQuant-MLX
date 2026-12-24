@@ -16,9 +16,8 @@
   <a href="https://github.com/rajveer43/VeloxQuant-MLX/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/rajveer43/VeloxQuant-MLX/release.yml?branch=master&style=flat-square&label=build&logo=github" alt="Release build status"/></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-0078d4?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+"/>
   <img src="https://img.shields.io/badge/platform-Apple%20Silicon-0078d4?style=flat-square&logo=apple&logoColor=white" alt="Apple Silicon"/>
-  <!-- The tests and changelog badges are rewritten on every release by
-       scripts/sync_release_badges.py. Keep their literal badge URL patterns. -->
-  <img src="https://img.shields.io/badge/tests-6077%20passing-22c55e?style=flat-square" alt="Tests"/>
+  <!-- The changelog badge is rewritten on every release by scripts/sync_release_badges.py. -->
+  <a href="https://github.com/rajveer43/VeloxQuant-MLX/actions/workflows/mlx-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/rajveer43/VeloxQuant-MLX/mlx-tests.yml?branch=master&style=flat-square&label=MLX%20tests&logo=github" alt="MLX tests status"/></a>
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-0.97.0-64748b?style=flat-square" alt="Changelog"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" alt="MIT License"/></a>
   <a href="https://doi.org/10.5281/zenodo.20647294"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20647294-1f6feb?style=flat-square" alt="DOI"/></a>
