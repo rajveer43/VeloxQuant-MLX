@@ -255,7 +255,7 @@ _INLIER_BITS_METHODS: frozenset[str] = frozenset(
 # Generated from the flat-field groupings in this file's history; maps each
 # deprecated flat field name to the options dataclass (in veloxquant_mlx.cache
 # .options) that now owns it, for __post_init__ read-through and the
-# __setattr__ DeprecationWarning below. See docs/API_SURFACE.md and #420.
+# __setattr__ DeprecationWarning below. See #420.
 _FIELD_TO_OPTIONS_CLASS: dict[str, str] = {
     "key_sub_dim": "VecInferOptions",
     "value_sub_dim": "VecInferOptions",
