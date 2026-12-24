@@ -29,18 +29,14 @@ For each configuration, measures:
                              is reported).
   * peak memory            — mx.get_peak_memory(), reset between configs.
   * latency / throughput   — real generate() timing, never assumed.
-  * attention reconstruction error — mean squared error between the
-    quantized cache's dequantized K/V and the fp16 baseline's K/V at
+  * key reconstruction error — mean squared error between the
+    quantized cache's returned keys and the fp16 baseline keys at
     matched positions, averaged over layers. Not measured anywhere else in
     this repo; this is the metric issue #256 explicitly asks for and no
     existing benchmark script reports.
 
-Average bit-width matching: age-tiered's default 8/4/2 split is only a fair
-comparison against uniform-int4 if their *realized* average bits per token
-land close together over the prompt actually used — this script reports
-each config's `avg_bits`/`assigned_avg_bits`-equivalent (derived from byte
-accounting) so a reader can check the comparison is apples-to-apples rather
-than trusting the nominal numbers.
+The configurations are not necessarily budget matched. Compare their estimated
+full-KV storage ratios before interpreting quality or speed differences.
 
 Usage::
 
@@ -51,12 +47,33 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import json
+import importlib.metadata
 import math
 import platform
 import sys
 import time
 from pathlib import Path
+
+if __package__:
+    from .result_format import (
+        collect_tokens,
+        estimated_full_kv_ratio,
+    estimated_split_kv_ratios,
+        metrics,
+        new_run,
+        prompt_hash,
+        write_results,
+    )
+else:
+    from result_format import (
+        collect_tokens,
+        estimated_full_kv_ratio,
+    estimated_split_kv_ratios,
+        metrics,
+        new_run,
+        prompt_hash,
+        write_results,
+    )
 
 import mlx.core as mx
 import numpy as np
@@ -88,7 +105,7 @@ def _ensure_path() -> None:
         sys.path.insert(0, str(repo_root))
 
 
-def _peak_mb() -> float:
+def _peak_mib() -> float:
     get_peak = getattr(mx, "get_peak_memory", None) or mx.metal.get_peak_memory
     return float(get_peak()) / (1024**2)
 
@@ -118,7 +135,7 @@ def _hardware() -> dict:
         if chip:
             info["chip"] = chip
         if mem:
-            info["ram_gb"] = round(int(mem) / (1024**3), 1)
+            info["ram_gib"] = round(int(mem) / (1024**3), 1)
     except Exception:
         pass
     return info
@@ -192,7 +209,7 @@ def _build_age_tiered_caches(
 
     layers, head_dim = _layers_and_head_dim(model)
     caches = []
-    for i, layer in enumerate(layers):
+    for layer in layers:
         attn = getattr(layer, "self_attn", None) or getattr(layer, "attn", None)
         if attn is None:
             caches.append(_FallbackCache())
@@ -213,15 +230,17 @@ def _build_age_tiered_caches(
 
 
 def _generate(model, tokenizer, prompt: str, max_tokens: int, caches: list) -> tuple:
-    from mlx_lm import generate
+    from mlx_lm.generate import generate_step
 
-    t0 = time.time()
-    out = generate(
-        model, tokenizer, prompt=prompt, max_tokens=max_tokens, verbose=False, prompt_cache=caches
+    prompt_ids = tokenizer.encode(prompt)
+    eos_ids = set(getattr(tokenizer, "eos_token_ids", ()) or ())
+    t0 = time.perf_counter()
+    generated = collect_tokens(
+        generate_step(mx.array(prompt_ids), model, max_tokens=max_tokens, prompt_cache=caches),
+        eos_ids,
     )
-    elapsed = time.time() - t0
-    n_tok = len(tokenizer.encode(out)) if out else 0
-    return out, n_tok, elapsed
+    elapsed = time.perf_counter() - t0
+    return tokenizer.decode(generated), len(generated), elapsed
 
 
 def _cache_aware_perplexity(model, tokenizer, text: str, caches: list, max_tokens: int) -> float:
@@ -250,12 +269,15 @@ def _cache_aware_perplexity(model, tokenizer, text: str, caches: list, max_token
         log_sum_exp = np.log(np.sum(np.exp(lg_shifted)))
         log_prob_tgt = lg_shifted[tgt] - log_sum_exp
         total_nll -= log_prob_tgt
-    return math.exp(total_nll / len(targets))
+    try:
+        return math.exp(total_nll / len(targets))
+    except OverflowError:
+        return float("inf")
 
 
 def _reconstruction_error(model, tokenizer, text: str, build_caches_fn, max_tokens: int) -> float:
-    """Mean-squared error between a compressed cache's stored K/V (after
-    quantize-then-dequantize) and the fp16 baseline's K/V, at the same
+    """Mean-squared error between a compressed cache's returned keys (after
+    quantize-then-dequantize) and the fp16 baseline's keys, at the same
     positions, averaged across layers. This is the "attention reconstruction
     error" issue #256 asks for and no other benchmark in this repo measures.
     """
@@ -273,14 +295,17 @@ def _reconstruction_error(model, tokenizer, text: str, build_caches_fn, max_toke
     mx.eval([getattr(c, "keys", None) for c in test_caches])
 
     errs = []
-    for fp16_c, test_c in zip(fp16_caches, test_caches):
+    for fp16_c, test_c in zip(fp16_caches, test_caches, strict=True):
         fp16_k = getattr(fp16_c, "keys", None)
         test_k = getattr(test_c, "keys", None)
         if fp16_k is None or test_k is None:
             continue
         fp16_k32 = fp16_k.astype(mx.float32)
         test_k32 = test_k.astype(mx.float32)
-        n = min(fp16_k32.shape[2], test_k32.shape[2])
+        n = min(
+            getattr(fp16_c, "offset", 0), getattr(test_c, "offset", 0),
+            fp16_k32.shape[2], test_k32.shape[2],
+        )
         if n == 0:
             continue
         mse = mx.mean((fp16_k32[:, :, :n] - test_k32[:, :, :n]) ** 2)
@@ -303,64 +328,58 @@ def _run_config(
     caches = build_caches_fn()
     out_text, n_tok, elapsed = _generate(model, tokenizer, PROMPT, max_tokens, caches)
     throughput = n_tok / max(elapsed, 1e-6)
-    peak_mb = _peak_mb()
+    peak_mib = _peak_mib()
 
     ppl_caches = build_caches_fn()
     perplexity = _cache_aware_perplexity(model, tokenizer, PROMPT, ppl_caches, ppl_tokens)
 
-    key_compressed = key_fp16 = 0
-    val_compressed = val_fp16 = residual_fp16 = 0
-    avg_bits = 16.0
-    for c in caches:
-        if hasattr(c, "compressed_key_bytes"):
-            key_compressed += c.compressed_key_bytes
-            key_fp16 += c.fp16_key_bytes
-            val_compressed += getattr(c, "compressed_value_bytes", 0)
-            val_fp16 += getattr(c, "fp16_value_bytes", 0)
-            residual_fp16 += getattr(c, "residual_fp16_bytes", 0)
-        elif hasattr(c, "age_tiered_bytes"):
-            # AgeTieredKV reports a single combined K+V byte total rather
-            # than KIVI's key/value split; fold it into the same "total
-            # compressed vs total fp16" accounting so full_kv_compression
-            # is comparable across both method families.
-            key_compressed += c.age_tiered_bytes // 2
-            val_compressed += c.age_tiered_bytes - c.age_tiered_bytes // 2
-            key_fp16 += c.full_seq_bytes // 2
-            val_fp16 += c.full_seq_bytes - c.full_seq_bytes // 2
-    if caches and hasattr(caches[0], "assigned_avg_bits"):
-        avg_bits = float(caches[0].assigned_avg_bits)
-    elif (
-        caches and hasattr(caches[0], "compression_ratio") and hasattr(caches[0], "full_seq_bytes")
-    ):
-        # Back out an effective avg-bits from the realized compression ratio
-        # (fp16 baseline is 16 bits/element by construction).
-        ratio = caches[0].compression_ratio
-        avg_bits = 16.0 / ratio if ratio > 0 else 16.0
-
-    total_fp16 = key_fp16 + val_fp16
-    total_comp = key_compressed + val_compressed + residual_fp16
-    full_kv_ratio = (total_fp16 / total_comp) if total_comp else 1.0
-
-    recon_caches_fn = build_caches_fn
-    recon_error = _reconstruction_error(model, tokenizer, PROMPT, recon_caches_fn, ppl_tokens)
-
-    print(
-        f"  {n_tok} tok in {elapsed:.2f}s ({throughput:.1f} tok/s)  peak={peak_mb:.0f}MB  "
-        f"fullKV_x={full_kv_ratio:.2f}  ppl={perplexity:.3f}  recon_mse={recon_error:.6f}"
+    full_kv_ratio = estimated_full_kv_ratio(caches, name == "fp16-baseline")
+    key_ratio, value_ratio = estimated_split_kv_ratios(caches)
+    recon_error = _reconstruction_error(model, tokenizer, PROMPT, build_caches_fn, ppl_tokens)
+    values = metrics(
+        throughput_tokens_per_second=throughput,
+        peak_memory_mib=peak_mib,
+        elapsed_seconds=elapsed,
+        tokens_generated=n_tok,
+        prompt_tokens=len(tokenizer.encode(PROMPT)),
+        key_compression_ratio=key_ratio,
+        value_compression_ratio=value_ratio,
+        full_kv_compression_ratio=full_kv_ratio,
+        effective_bits_per_element=16 / full_kv_ratio if full_kv_ratio else None,
+        perplexity=perplexity if math.isfinite(perplexity) else None,
+        key_reconstruction_mse=recon_error if math.isfinite(recon_error) else None,
     )
+    print(
+        f"  {n_tok} tok in {elapsed:.2f}s ({throughput:.1f} tok/s) "
+        f"peak={peak_mib:.0f} MiB  estimated full KV={full_kv_ratio} "
+        f"ppl={perplexity:.3f} key_mse={recon_error:.6f}",
+        flush=True,
+    )
+    return {"name": name, "metrics": values, "sample_output": out_text[:300]}
 
-    return {
-        "name": name,
-        "throughput_tok_s": throughput,
-        "peak_mb": peak_mb,
-        "full_kv_compression": full_kv_ratio,
-        "avg_bits_estimate": avg_bits,
-        "perplexity": perplexity,
-        "attention_reconstruction_mse": recon_error,
-        "tokens_generated": n_tok,
-        "elapsed_s": elapsed,
-        "sample_output": out_text[:300],
-    }
+
+def _software():
+    versions = {"python": platform.python_version()}
+    for key, distribution in (
+        ("mlx", "mlx"), ("mlx_lm", "mlx-lm"), ("veloxquant_mlx", "VeloxQuant-MLX")
+    ):
+        try:
+            versions[key] = importlib.metadata.version(distribution)
+        except importlib.metadata.PackageNotFoundError:
+            versions[key] = None
+    return versions
+
+
+def _git_commit():
+    import subprocess
+
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent.parent,
+            capture_output=True, text=True, check=True, timeout=5,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def main() -> int:
@@ -374,8 +393,12 @@ def main() -> int:
     parser.add_argument("--group-size", type=int, default=32)
     parser.add_argument("--age-recent-boundary", type=int, default=128)
     parser.add_argument("--age-mid-boundary", type=int, default=1024)
-    parser.add_argument("--output", default=None)
+    parser.add_argument("--output", default=None, help="New JSON path; existing files are never overwritten")
     args = parser.parse_args()
+    if args.max_tokens <= 0 or args.ppl_tokens < 4 or args.group_size <= 0:
+        parser.error("max-tokens and group-size must be positive; ppl-tokens must be at least 4")
+    if not 0 < args.age_recent_boundary <= args.age_mid_boundary:
+        parser.error("age boundaries must satisfy 0 < recent <= mid")
 
     from mlx_lm import load
 
@@ -420,33 +443,41 @@ def main() -> int:
         for name, build_fn in configs
     ]
 
-    payload = {
-        "model": args.model,
-        "max_tokens": args.max_tokens,
-        "ppl_tokens": args.ppl_tokens,
-        "group_size": args.group_size,
-        "age_recent_boundary": args.age_recent_boundary,
-        "age_mid_boundary": args.age_mid_boundary,
-        "prompt_tokens": prompt_tokens,
-        "prompt": PROMPT[:200] + ("..." if len(PROMPT) > 200 else ""),
-        "hardware": hw,
-        "results": results,
-    }
-    out_path = Path(args.output) if args.output else Path("age_tiered_benchmark_results.json")
-    with open(out_path, "w") as f:
-        json.dump(payload, f, indent=2)
-
-    print(f"\nResults: {out_path}")
-    print(
-        f"\n{'config':<20s} {'ppl':>10s} {'recon_mse':>12s} {'peak_mb':>10s} "
-        f"{'tok/s':>8s} {'fullKV_x':>10s} {'avg_bits':>10s}"
+    run = new_run(
+        benchmark="age_tiered",
+        model=args.model,
+        hardware=hw,
+        software=_software(),
+        configuration={
+            "max_tokens": args.max_tokens,
+            "ppl_tokens": args.ppl_tokens,
+            "group_size": args.group_size,
+            "age_recent_boundary": args.age_recent_boundary,
+            "age_mid_boundary": args.age_mid_boundary,
+            "age_bits": [8, 4, 2],
+            "sampling": "mlx_lm.generate_step default",
+            "uniform_kivi_seed_base": 42,
+            "warmup_runs": 0,
+            "measured_runs": 1,
+            "git_commit": _git_commit(),
+        },
+        dataset={
+            "source": "benchmark_scripts/benchmark_age_tiered.py:PROMPT",
+            "prompt_sha256": prompt_hash(PROMPT),
+            "prompt_tokens": prompt_tokens,
+        },
+        results=results,
     )
-    for r in results:
-        print(
-            f"{r['name']:<20s} {r['perplexity']:10.3f} {r['attention_reconstruction_mse']:12.6f} "
-            f"{r['peak_mb']:10.1f} {r['throughput_tok_s']:8.1f} {r['full_kv_compression']:10.2f} "
-            f"{r['avg_bits_estimate']:10.2f}"
-        )
+    run["measurement_notes"] = [
+        "Compression ratios estimate packed storage; they do not measure resident memory.",
+        "Age-tiered accounting excludes quantizer metadata and live raw/dequantized buffers.",
+        "Peak memory is MLX peak allocation during generation, including model allocations.",
+        "Throughput includes prefill and generation; generated token IDs exclude EOS.",
+        "Reconstruction MSE compares returned keys against fp16 keys across layers.",
+        "Perplexity and reconstruction use the first ppl_tokens of the same prompt.",
+    ]
+    out_path = write_results(run, path=args.output)
+    print(f"\nResults: {out_path}")
     return 0
 
 
