@@ -19,7 +19,8 @@ include:
 - a minimal code snippet that reproduces the problem, and
 - the full traceback.
 
-Without these details, the issue will likely be closed as unactionable.
+Share as much of this information as you can. If anything is missing, the
+maintainer may ask for more details to help reproduce and investigate the issue.
 
 ## Asking a Question
 
