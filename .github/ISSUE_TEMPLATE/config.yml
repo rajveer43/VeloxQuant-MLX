@@ -4,5 +4,5 @@ contact_links:
     url: https://veloxquant.dev/
     about: Guides, algorithm pages, and API reference
   - name: Discussions / questions
-    url: https://github.com/rajveer43/VeloxQuant-MLX/issues
-    about: Prefer a structured template above for bugs, features, and validation runs
+    url: https://github.com/rajveer43/VeloxQuant-MLX/discussions
+    about: Ask usage questions or discuss project ideas with the community
