@@ -58,6 +58,19 @@ milestones, testing plan, and risks. Read the
 [AI-assisted contribution guidance](../CONTRIBUTING.md#ai-assisted-contributions)
 and follow the official GSoC rules for the program year.
 
+Write your proposal in your own words. If you use AI tools for research,
+editing, or code assistance, disclose substantial use and verify the results.
+Be ready to explain your decisions and demonstrate your work in discussion.
+Do not submit an AI-generated proposal as your own work. See
+[Google's AI guidance](https://developers.google.com/open-source/gsoc/resources/ai_guidance).
+
+## Hardware and testing
+
+The [contribution guide](../CONTRIBUTING.md#without-apple-silicon) explains
+the Linux-compatible checks. MLX integration and performance validation
+require Apple Silicon. Before starting a hardware-dependent project, agree
+with the mentor on access or on who will run the necessary checks.
+
 See the [GSoC mentor guide](https://google.github.io/gsocguides/mentor/making-your-ideas-page.html)
 and [official timeline](https://developers.google.com/open-source/gsoc/timeline)
 for current program information.
