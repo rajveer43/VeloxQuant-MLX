@@ -22,8 +22,7 @@ from veloxquant_mlx import KVCacheBuilder, KVCacheConfig
 model, tokenizer = mlx_lm.load("mlx-community/Mistral-7B-Instruct-v0.3-4bit")
 
 config = KVCacheConfig(method="turboquant_rvq", bit_width_inlier=1, seed=42)
-caches = KVCacheBuilder.for_model(model, config)
-model.make_cache = lambda *_a, **_k: caches
+model.make_cache = lambda *_a, **_k: KVCacheBuilder.for_model(model, config)
 
 response = mlx_lm.generate(model, tokenizer, prompt="Explain relativity simply.", max_tokens=200)
 ```

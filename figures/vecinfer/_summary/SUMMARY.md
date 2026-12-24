@@ -75,9 +75,9 @@ runs in pure MLX without a fused Metal kernel. The paper's CUDA kernel fusion
 | Goal | Best choice |
 |---|---|
 | Match fp16 throughput, modest compression | **RVQ-1bit** (~7×, ~100% fp16 throughput) |
-| Max compression, throughput tolerance | **VecInfer-1bit** (16×, ~50–90% fp16 throughput) |
+| Max key-byte compression, throughput tolerance | **VecInfer-1bit** (16× key accounting; throughput varies by model) |
 | Best key/throughput tradeoff at 2-bit | **TQ-2bit** (~9×) on dense models |
-| Long context where memory blows up | **VecInfer-1bit** — 16× cuts 4 GB cache to 256 MB |
+| Compare memory at long context | **VecInfer-1bit** — 16× refers to key-byte accounting. Values remain fp16, and resident memory depends on the storage path. |
 
 ## Known gaps for VecInfer on MLX
 

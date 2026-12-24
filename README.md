@@ -70,7 +70,9 @@ These are representative measurements, not universal guarantees. Read each cavea
 | Qwen2.5-7B VecInfer throughput | **21.5 vs. 21.0 tok/s** | VecInfer-1bit vs. fp16 in one 200-token-prompt run; other models can lose throughput. |
 | Models validated | **12** | The cross-model throughput table below reports 6 representative models from a 10-model study. |
 
-The full metric table—including RaBitQ, CommVQ, KIVI, and SpectralQuant—plus measurement methodology is in [`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md).
+See the [historical benchmark report](BENCHMARK_RESULTS.md) and the
+[ten-model VecInfer study](figures/vecinfer/_summary/SUMMARY.md) for
+measurement details and limitations.
 
 ## Demo
 
@@ -103,8 +105,7 @@ from veloxquant_mlx import KVCacheBuilder, KVCacheConfig
 model, tokenizer = mlx_lm.load("mlx-community/Mistral-7B-Instruct-v0.3-4bit")
 
 config = KVCacheConfig(method="turboquant_rvq", bit_width_inlier=1, seed=42)
-caches = KVCacheBuilder.for_model(model, config)
-model.make_cache = lambda *_a, **_k: caches
+model.make_cache = lambda *_a, **_k: KVCacheBuilder.for_model(model, config)
 
 response = mlx_lm.generate(
     model,
@@ -256,7 +257,9 @@ The following table is a representative subset of the v0.5.0 10-model VecInfer-v
 - **VecInfer-1bit** provides a higher key-cache compression ratio. It performed well on some strong-GQA models, including Qwen2.5, but throughput degraded substantially on others.
 - The 16× and 7.5× figures describe **key-cache ratios**; values remain fp16. They should not be read as equivalent whole-cache or resident-RAM reductions.
 
-All ten models, additional ratios, historical snapshots, and methodology are documented in [`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md).
+The [ten-model study](figures/vecinfer/_summary/SUMMARY.md) includes the full
+comparison and [raw results](figures/vecinfer/_summary/results_all.json).
+See [`BENCHMARK_RESULTS.md`](BENCHMARK_RESULTS.md) for historical snapshots.
 
 **Benchmark methodology:** throughput figures are end-to-end `mlx_lm.generate` measurements. Throughput can vary between processes on the same machine, so cross-method speed comparisons should use same-process interleaved runs. Quality is evaluated using paired negative log-likelihood (NLL) against fp16, not perplexity alone.
 

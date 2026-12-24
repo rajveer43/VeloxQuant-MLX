@@ -60,7 +60,7 @@ This prompt was chosen because:
 | Setting | Value |
 |---|---|
 | Max tokens | 200 |
-| Temperature | default (greedy/sampling) |
+| Temperature | Not recorded in this report |
 | Chat template | Applied (system + user turn) |
 
 ---
@@ -91,7 +91,10 @@ Four configurations were benchmarked back-to-back on the same model and prompt:
 
 > **Note on KV key size:** Only Key vectors are compressed. Value vectors remain fp16 in the current implementation (compressing values is an extension — Keys dominate attention quality).
 
-> **Note on throughput overhead:** The current Python-level encode/decode loop adds latency proportional to `n_layers × n_kv_heads × tokens`. A fused Metal kernel (planned) would reduce this to near-zero overhead. The 4-bit result (+88% time overhead) is a software bottleneck, not an algorithmic one.
+> **Note on throughput overhead:** In this historical implementation, the
+> Python-level encode/decode loop added latency across layers, heads, and tokens.
+> The 4-bit run took 8.1s versus 4.3s for the baseline. The contribution of
+> individual operations was not measured here.
 
 ---
 
@@ -130,7 +133,9 @@ The theory of relativity is a theory that's that's hard to explain.
 [89 tokens, 3.4s, 25.8 tok/s]
 ```
 
-**Assessment:** ❌ Repetition loop. Output degrades into circular sentences. This is characteristic of broken attention — the model cannot properly attend to earlier tokens, so it loops. The cosine similarity between original and reconstructed key vectors at 3-bit is ~0.85, meaning attention scores have ~15% directional error. That is enough to destabilise autoregressive generation.
+**Assessment:** The sample repeats phrases and sentences. The reported key
+cosine similarity is approximately 0.85. This example alone does not establish
+the cause of the repetition.
 
 ---
 
@@ -152,7 +157,9 @@ Key Points:
 [201 tokens, 8.1s, 24.9 tok/s]
 ```
 
-**Assessment:** ✅ Near-lossless. Content, structure, and factual accuracy match the fp16 baseline. Minor stylistic difference ("I'll break it down" vs direct explanation) — within normal temperature-sampling variance. The cosine similarity at 4-bit is ~0.95, which is sufficient to preserve attention quality.
+**Assessment:** This sample has similar structure and content to the baseline.
+The reported key cosine similarity is approximately 0.95. A single response
+does not establish equivalent output quality across prompts.
 
 ---
 
@@ -175,7 +182,11 @@ time and space. Here are some key points:
 [201 tokens, 38.5s, 5.2 tok/s]
 ```
 
-**Assessment:** ✅ Lossless quality. Output is arguably *more detailed and better structured* than the fp16 baseline — correctly introducing the historical context and structuring the answer as a proper explanation. The outlier protection (storing the 8 highest-variance key dimensions at full fp16 precision per head) prevents any precision loss in the most information-dense channels. **Throughput is 5.2 tok/s — 9× slower than baseline** due to the Python-level numpy↔MLX data copy on every token for outlier channel handling. This is a software implementation bottleneck, not an inherent algorithm cost.
+**Assessment:** The sample introduces the topic and follows a similar structure
+to the baseline. Eight high-variance key dimensions per head are retained at
+fp16 precision. Throughput was 5.2 tok/s versus 47.2 tok/s for the baseline.
+The historical implementation copies data between NumPy and MLX for outlier
+handling; this run does not isolate the cost of those copies.
 
 ---
 
@@ -212,8 +223,8 @@ The Lloyd-Max codebook is calibrated for the distribution of unit-norm post-rota
 | Bits | MSE centroids | Cosine similarity | SNR | Output quality |
 |---|---|---|---|---|
 | 3-bit | 4 | ~0.85 | ~4 dB | Repetition loops |
-| 4-bit | 8 | ~0.95 | ~10 dB | Near-lossless |
-| 5-bit | 16 | ~0.98 | ~15 dB | Indistinguishable |
+| 4-bit | 8 | ~0.95 | ~10 dB | Similar output in the example |
+| 5-bit | 16 | ~0.98 | ~15 dB | Not established by the example |
 
 At head_dim=128, the transition from broken to working output happens between 3-bit and 4-bit. The paper's 3-bit results (on GPU with head_dim=256+) benefit from larger dimensions where the codebook approximation is tighter and the QJL correction more effective.
 
@@ -258,7 +269,8 @@ TurboQuant is designed for head_dim ≥ 128. At head_dim=64 (e.g. SmolLM2-135M),
 pip install mlx mlx-lm
 
 # Clone and install
-git clone <repo>
+git clone https://github.com/rajveer43/VeloxQuant-MLX.git
+cd VeloxQuant-MLX
 pip install -e .
 
 # Run the benchmark
@@ -309,7 +321,7 @@ Per-layer allocation at target b̄=1.5, measured on Apple M4 24 GB.
 
 Source figures: [`figures/2026-05-16/`](figures/2026-05-16/)
 
-### RVQ 1-bit 8-model sweep (v0.3.4)
+### Selected RVQ 1-bit results (v0.3.4)
 
 All on Apple M4 MacBook 16/24 GB. Prompt: 200-token explanation of relativity.
 
