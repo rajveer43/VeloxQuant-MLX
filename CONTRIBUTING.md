@@ -325,6 +325,14 @@ or no package-affecting commits ends green with no tag and no upload.
 - **Hotfix:** a maintainer can run the same workflow with `dry_run` unticked
   to release immediately. Use this for security fixes and regressions in the
   latest release, not for routine `fix:` commits, which wait for Sunday.
+- **Credit:** each GitHub Release lists the CHANGELOG section first, then
+  GitHub's generated "What's Changed" list, which names the author of every
+  merged PR (bots are filtered out by `.github/release.yml`) and a "New
+  Contributors" section for first-time authors. The standing record of who has
+  contributed is [CONTRIBUTORS.md](CONTRIBUTORS.md); a merged non-trivial PR is
+  added there as described in
+  [GOVERNANCE.md](GOVERNANCE.md#authorship--acknowledgement-policy).
+  `CHANGELOG.md` and `RELEASE_NOTES.md` themselves do not carry names.
 
 ## Code of conduct
 

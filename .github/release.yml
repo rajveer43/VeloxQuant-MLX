@@ -1,0 +1,14 @@
+# Configuration for GitHub's automatically generated release notes
+# (`gh release create --generate-notes` in .github/workflows/release.yml).
+# https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes
+changelog:
+  exclude:
+    # Dependency bumps and workflow commits are already summarised in
+    # CHANGELOG.md; listing every bot PR would bury the human contributions.
+    # Both spellings are listed because GitHub reports these bots as
+    # "dependabot" / "dependabot[bot]" in different places.
+    authors:
+      - dependabot
+      - dependabot[bot]
+      - github-actions
+      - github-actions[bot]
