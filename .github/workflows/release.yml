@@ -144,7 +144,7 @@ jobs:
           ls -la dist/
           if ! gh release view "${TAG}" >/dev/null 2>&1; then
             scripts/extract_release_notes.sh "${TAG#v}" "${RUNNER_TEMP}/recover-src/CHANGELOG.md" > recover_notes.md
-            gh release create "${TAG}" --title "${TAG}" --notes-file recover_notes.md
+            gh release create "${TAG}" --title "${TAG}" --notes-file recover_notes.md --generate-notes
           fi
 
       - name: Check whether the package changed since the last tag
@@ -304,9 +304,14 @@ jobs:
           # that looked like success. Create the release directly instead,
           # using the notes extracted above.
           VERSION="${{ steps.version.outputs.next_version }}"
+          # --generate-notes makes GitHub append its own "What's Changed" list
+          # ("<PR title> by @author in #N") and a "New Contributors" section
+          # after the CHANGELOG body, so every release names who contributed
+          # what. Bot authors are filtered out by .github/release.yml.
           gh release create "v${VERSION}" \
             --title "v${VERSION}" \
-            --notes-file release_notes.md
+            --notes-file release_notes.md \
+            --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

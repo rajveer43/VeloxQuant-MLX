@@ -8,6 +8,14 @@ one-line-per-entry summary instead, see [RELEASE_NOTES.md](RELEASE_NOTES.md)
 
 ### Changed
 
+**GitHub Releases now name contributors** — the release workflow passes
+`--generate-notes` to `gh release create`, so each Release page shows GitHub's
+"What's Changed" list (PR title, author and link) and a "New Contributors"
+section after the CHANGELOG body. `.github/release.yml` filters out dependabot
+and github-actions. `CHANGELOG.md` and `RELEASE_NOTES.md` are unchanged in
+format. `CONTRIBUTORS.md` now also lists the seven outside contributors whose PRs
+were merged before this change. See `CONTRIBUTING.md#releases`.
+
 **All tests now live under `veloxquant_mlx/tests/`** — the repo-root
 `tests/non_metal/` directory moved to `veloxquant_mlx/tests/non_metal/` so there
 is a single test tree. The directory deliberately has no `__init__.py`, and the
