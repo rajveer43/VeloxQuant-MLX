@@ -1,8 +1,21 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/geist-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+}
 
 :root {
-  --ifm-font-family-base: 'Inter', system-ui, sans-serif;
-  --ifm-font-family-monospace: 'JetBrains Mono', 'Courier New', monospace;
+  --ifm-font-family-base: 'Geist', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'Geist Mono', 'Courier New', monospace;
   --ifm-code-font-size: 90%;
 }
 
@@ -292,4 +305,13 @@ table tr:hover td {
 
 .breadcrumbs__item--active .breadcrumbs__link {
   color: var(--ifm-color-primary);
+}
+
+body { line-height: 1.6; }
+.markdown { max-width: 76ch; }
+.markdown h1, .markdown h2, .markdown h3 { letter-spacing: -.04em; font-weight: 650; }
+.navbar { box-shadow: none; }
+:focus-visible { outline: 2px solid var(--ifm-color-primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

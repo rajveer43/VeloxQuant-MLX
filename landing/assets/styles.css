@@ -9,24 +9,18 @@
    efficiency, third-party font hops were the wrong default. Both files are
    variable, so one file covers every weight we use. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Geist';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url('fonts/inter-var.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('fonts/geist-latin-wght-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'JetBrains Mono';
+  font-family: 'Geist Mono';
   font-style: normal;
-  font-weight: 100 800;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('fonts/jetbrains-mono-var.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
-                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url('fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -200,7 +194,7 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
@@ -536,7 +530,7 @@ h1 span::after {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0.7rem 1.2rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.95rem;
   color: var(--code-text);
   margin-bottom: 2rem;
@@ -560,7 +554,7 @@ h1 span::after {
   align-items: center;
   transition: color 0.2s;
   font-size: 0.8rem;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Geist', sans-serif;
 }
 
 .copy-btn:hover { color: var(--accent); }
@@ -873,7 +867,7 @@ section#faq {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Geist', sans-serif;
   font-size: 0.9rem;
   transition: border-color 0.2s;
 }
@@ -1079,7 +1073,7 @@ section#faq {
 
 .stat-number {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 2.8rem;
   font-weight: 700;
   color: var(--accent);
@@ -1185,7 +1179,7 @@ section#faq {
 }
 
 .algo-stat-row .label { color: var(--muted); }
-.algo-stat-row .value { color: #a78bfa; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.algo-stat-row .value { color: #a78bfa; font-weight: 700; font-family: 'Geist Mono', monospace; }
 
 /* ===== METHOD LIBRARY (categorized algorithm cards) ===== */
 .algo-library { display: flex; flex-direction: column; gap: 2.75rem; }
@@ -1223,7 +1217,7 @@ section#faq {
 .cat-count {
   font-size: 0.72rem;
   font-weight: 700;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   color: var(--chip, var(--purple));
   background: color-mix(in srgb, var(--chip, var(--purple)) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--chip, var(--purple)) 30%, transparent);
@@ -1285,7 +1279,7 @@ section#faq {
 .card-headline { margin-top: auto; padding-top: 0.35rem; }
 .headline-stat {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.78rem;
   font-weight: 700;
   color: #a78bfa;
@@ -1328,7 +1322,7 @@ section#faq {
   border-top: 1px solid var(--border);
   font-size: 0.72rem;
   color: var(--muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   letter-spacing: 0.01em;
   opacity: 0.75;
 }
@@ -1353,7 +1347,7 @@ section#faq {
   border-radius: 8px;
   color: var(--muted);
   font-size: 0.8rem;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Geist', sans-serif;
   font-weight: 500;
   padding: 0.5rem 0.9rem;
   cursor: pointer;
@@ -1403,7 +1397,7 @@ section#faq {
 .code-lang {
   font-size: 0.75rem;
   color: var(--muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .code-copy {
@@ -1412,7 +1406,7 @@ section#faq {
   color: var(--muted);
   cursor: pointer;
   font-size: 0.75rem;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Geist', sans-serif;
   transition: color 0.2s;
   padding: 0.3rem 0.6rem;
   border-radius: 4px;
@@ -1426,7 +1420,7 @@ pre {
   padding: 1.4rem 1.5rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--code-text);
@@ -1510,10 +1504,10 @@ tbody td {
   color: var(--text);
 }
 
-.td-highlight { color: var(--accent); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
-.td-purple { color: #a78bfa; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.td-highlight { color: var(--accent); font-weight: 600; font-family: 'Geist Mono', monospace; }
+.td-purple { color: #a78bfa; font-weight: 700; font-family: 'Geist Mono', monospace; }
 .td-muted { color: var(--muted); font-size: 0.8rem; }
-.td-winner { color: #4ade80; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.td-winner { color: #4ade80; font-weight: 700; font-family: 'Geist Mono', monospace; }
 
 /* Bar cells */
 .bar-cell {
@@ -1543,7 +1537,7 @@ tbody td {
   z-index: 1;
   display: block;
   padding: 0.8rem 1.1rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 700;
   font-size: 0.88rem;
 }
@@ -1627,7 +1621,7 @@ tbody td {
   color: var(--text);
   margin-bottom: 0.5rem;
   font-weight: 500;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .corr-bars { display: flex; flex-direction: column; gap: 0.4rem; }
@@ -1638,7 +1632,7 @@ tbody td {
   flex-shrink: 0;
   font-size: 0.72rem;
   color: var(--muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .corr-bar-outer {
@@ -1663,7 +1657,7 @@ tbody td {
 .corr-bar-fill.base { background: rgba(148,163,184,0.35); }
 
 .corr-bar-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   font-weight: 700;
   color: var(--on-accent);
@@ -1693,13 +1687,13 @@ tbody td {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 700;
   font-size: 1.05rem;
 }
 
 .gap-budget { font-size: 0.78rem; color: var(--text); font-weight: 600; margin-bottom: 0.15rem; }
-.gap-note { font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.gap-note { font-size: 0.72rem; color: var(--muted); font-family: 'Geist Mono', monospace; }
 .gap-footnote { font-size: 0.78rem; color: var(--muted); margin: 1.5rem 0 0; text-align: center; }
 
 /* ---- De-emphasized reference table (collapsed exact figures) ---- */
@@ -1782,7 +1776,7 @@ details.ref-table thead th { font-size: 0.72rem; text-transform: none; letter-sp
 .model-badge.caution { color: var(--caution-text); background: rgba(245,158,11,0.14); }
 
 .model-metric {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   color: var(--muted);
   display: flex;
@@ -1837,7 +1831,7 @@ details.methodology[open] > summary::before { content: '▾'; }
 }
 
 .methodology-body code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   background: rgba(var(--accent-rgb),0.06);
   padding: 0.05rem 0.3rem;
   border-radius: 3px;
@@ -1860,7 +1854,7 @@ details.methodology[open] > summary::before { content: '▾'; }
 
 .stat-card-model .mono-sub {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.68rem;
   color: var(--muted);
   margin-top: 0.15rem;
@@ -1868,7 +1862,7 @@ details.methodology[open] > summary::before { content: '▾'; }
 
 .stat-card-vals { display: flex; gap: 0.9rem; align-items: baseline; }
 .stat-val { text-align: right; }
-.stat-val-num { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; font-weight: 700; }
+.stat-val-num { font-family: 'Geist Mono', monospace; font-size: 1.05rem; font-weight: 700; }
 .stat-val-num.win { color: var(--accent); }
 .stat-val-num.base { color: var(--muted); font-size: 0.85rem; font-weight: 500; }
 .stat-val-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.1rem; }
@@ -1948,7 +1942,7 @@ details.methodology[open] > summary::before { content: '▾'; }
   font-size: 1rem;
   font-weight: 700;
   color: var(--accent);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   margin-bottom: 0.4rem;
 }
 
@@ -1973,7 +1967,7 @@ details.methodology[open] > summary::before { content: '▾'; }
   border-radius: 999px;
   color: var(--muted);
   font-size: 0.8rem;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Geist', sans-serif;
   font-weight: 500;
   padding: 0.45rem 1.1rem;
   cursor: pointer;
@@ -2040,13 +2034,13 @@ details.methodology[open] > summary::before { content: '▾'; }
 }
 .whats-new-list li:last-child { border-bottom: none; }
 .whats-new-list .wn-ver {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.78rem;
   color: var(--accent);
   white-space: nowrap;
 }
 .whats-new-list .wn-body strong { color: var(--text); }
-.whats-new-list code { font-family: 'JetBrains Mono', monospace; font-size: 0.82em; }
+.whats-new-list code { font-family: 'Geist Mono', monospace; font-size: 0.82em; }
 
 /* ===== INSTALL SECTION =====
    The one deliberately-more-emphasized block near the end of the page
@@ -2094,7 +2088,7 @@ details.methodology[open] > summary::before { content: '▾'; }
 
 .stats-strip-num {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: clamp(2rem, 5vw, 2.8rem);
   font-weight: 700;
   color: var(--accent);
@@ -2136,7 +2130,7 @@ details.methodology[open] > summary::before { content: '▾'; }
   color: var(--text);
   text-transform: uppercase;
   margin-bottom: 0.9rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .feature-title {
@@ -2391,7 +2385,7 @@ footer {
 .pg-recommendation-intro span,
 .pg-recommendation-intro small { color: var(--muted); }
 .pg-recommendation-intro span { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
-.pg-recommendation-intro strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 1rem; }
+.pg-recommendation-intro strong { color: var(--accent); font-family: 'Geist Mono', monospace; font-size: 1rem; }
 .pg-recommendation-intro small { grid-column: 1 / -1; margin-top: 0.25rem; font-size: 0.78rem; }
 
 @media (min-width: 900px) {
@@ -2522,7 +2516,7 @@ footer {
 .pg-header { text-align: center; margin-bottom: 1.75rem; }
 .pg-eyebrow {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2579,7 +2573,7 @@ footer {
 }
 .pg-trust strong { color: var(--pg-good); }
 .pg-sub code, .pg-trust code, .pg-disclaimer code, .pg-provenance code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.86em;
   color: var(--text);
   background: var(--code-bg);
@@ -2643,7 +2637,7 @@ footer {
   color: var(--text);
   border-radius: 8px;
   padding: 0.5rem 0.6rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.9rem;
   width: 100%;
   transition: border-color 0.15s;
@@ -2719,7 +2713,7 @@ footer {
 .pg-adv-label { font-weight: 600; color: var(--text); }
 .pg-adv-label::before { content: "▸ "; color: var(--accent); }
 .pg-advanced[open] .pg-adv-label::before { content: "▾ "; }
-.pg-adv-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--muted); }
+.pg-adv-hint { font-family: 'Geist Mono', monospace; font-size: 0.76rem; color: var(--muted); }
 .pg-advanced[open] .pg-adv-hint { display: none; }
 .pg-adv-grid {
   display: grid;
@@ -2757,7 +2751,7 @@ footer {
   place-items: center;
   border-radius: 50%;
   border: 1px solid var(--border);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
@@ -2807,7 +2801,7 @@ footer {
   color: var(--muted);
 }
 .pg-badge-method {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 600;
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.1);
@@ -2872,7 +2866,7 @@ footer {
 /* Big ratio metric */
 .pg-hero-metric { display: flex; align-items: baseline; gap: 0.6rem; margin: 0.3rem 0 1rem; }
 .pg-hero-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: clamp(2.6rem, 8vw, 3.6rem);
   font-weight: 600;
   line-height: 1;
@@ -2890,16 +2884,16 @@ footer {
   margin-bottom: 0.85rem;
 }
 .pg-rationale-tech strong {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
-.pg-ratio { font-weight: 600; color: var(--text); font-family: 'JetBrains Mono', monospace; }
+.pg-ratio { font-weight: 600; color: var(--text); font-family: 'Geist Mono', monospace; }
 
 /* Knob chips */
 .pg-knobs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
 .pg-knob-chip {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.76rem;
   color: var(--code-text);
   background: var(--code-bg);
@@ -2918,13 +2912,13 @@ footer {
 .pg-membar-fill.comp { background: linear-gradient(90deg, var(--accent), var(--purple)); }
 .pg-membar-val {
   flex: 0 0 88px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.82rem;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 .pg-saved { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; }
-.pg-saved strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.pg-saved strong { color: var(--accent); font-family: 'Geist Mono', monospace; font-variant-numeric: tabular-nums; }
 
 /* Calm inline callouts (warnings / ok) */
 .pg-callouts { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
@@ -2952,7 +2946,7 @@ footer {
 }
 .pg-callout-ok .pg-callout-ic { color: var(--pg-good); }
 
-.pg-error { color: var(--pg-err); font-family: 'JetBrains Mono', monospace; }
+.pg-error { color: var(--pg-err); font-family: 'Geist Mono', monospace; }
 
 /* Hero CTAs */
 .pg-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
@@ -3007,9 +3001,9 @@ footer {
   transition: border-color 0.15s, background 0.15s, transform 0.1s;
 }
 .pg-method-card:hover { border-color: var(--accent); transform: translateY(-1px); }
-.pg-method-name { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 0.88rem; color: var(--text); }
+.pg-method-name { font-family: 'Geist Mono', monospace; font-weight: 600; font-size: 0.88rem; color: var(--text); }
 .pg-method-ratio {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 1.15rem;
   font-weight: 600;
   color: var(--accent);
@@ -3061,7 +3055,7 @@ footer {
 .pg-token-hi { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.08); }
 .pg-token-num {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: clamp(1.4rem, 4.5vw, 1.9rem);
   font-weight: 600;
   color: var(--text);
@@ -3071,7 +3065,7 @@ footer {
 .pg-token-cap { display: block; margin-top: 0.35rem; font-size: 0.78rem; color: var(--muted); }
 
 .pg-book { margin: 0.6rem 0; font-size: 0.9rem; color: var(--muted); }
-.pg-book strong { color: var(--text); font-family: 'JetBrains Mono', monospace; }
+.pg-book strong { color: var(--text); font-family: 'Geist Mono', monospace; }
 .pg-approx {
   display: inline-block;
   margin-left: 0.4rem;
@@ -3110,7 +3104,7 @@ footer {
   margin-bottom: 0.45rem;
 }
 .pg-snippet-note { font-size: 0.76rem; color: var(--muted); }
-.pg-snippet-note code { font-family: 'JetBrains Mono', monospace; color: var(--text); }
+.pg-snippet-note code { font-family: 'Geist Mono', monospace; color: var(--text); }
 .pg-snippet pre {
   background: var(--code-bg);
   border: 1px solid var(--border);
@@ -3120,7 +3114,7 @@ footer {
   margin: 0;
 }
 .pg-snippet code.pg-code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.82rem;
   color: var(--code-text);
   line-height: 1.55;
@@ -3282,7 +3276,7 @@ footer {
   line-height: 1.2;
 }
 .pg-stat-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: clamp(1.6rem, 5vw, 2.15rem);
   font-weight: 600;
   line-height: 1;
@@ -3365,7 +3359,7 @@ footer {
 }
 .pg-row-right { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .pg-row-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.8rem;
   color: var(--code-text);
   background: var(--code-bg);
@@ -3456,7 +3450,7 @@ footer {
    Replaces ~40 repeated inline style= attributes that each re-declared the
    same mono font stack. */
 code.inline {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.9em;
   color: var(--code-text);
   background: var(--code-bg);
@@ -3612,7 +3606,7 @@ code.inline.max { color: var(--max); }
 }
 .calc-field select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .calc-range-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.9rem;
   color: var(--accent);
   font-weight: 500;
@@ -3637,10 +3631,10 @@ code.inline.max { color: var(--max); }
   align-items: center;
   gap: 0.7rem;
 }
-.calc-row-name { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--muted); }
+.calc-row-name { font-family: 'Geist Mono', monospace; font-size: 0.8rem; color: var(--muted); }
 .calc-row.rec .calc-row-name { color: var(--accent); font-weight: 500; }
 .calc-row-size {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.82rem;
   text-align: right;
   min-width: 5.5rem;
@@ -3722,7 +3716,7 @@ code.inline.max { color: var(--max); }
 .picker-goal { font-size: 0.93rem; color: var(--text); }
 .picker-goal small { display: block; color: var(--muted); font-size: 0.79rem; margin-top: 0.2rem; }
 .picker-pick {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.82rem;
   color: var(--accent);
   text-align: right;
@@ -3764,7 +3758,7 @@ code.inline.max { color: var(--max); }
 }
 .proof-item:hover { border-color: var(--accent); }
 .proof-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 1.15rem;
   color: var(--accent);
   font-weight: 600;
@@ -3884,7 +3878,7 @@ pre .diff-ctx { opacity: 0.75; }
   background: var(--code-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.75rem;
   color: var(--muted);
   overflow-x: auto;
@@ -4757,7 +4751,7 @@ span.anchor-alias {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .studio-rec-banner {
@@ -4851,7 +4845,7 @@ span.anchor-alias {
 }
 
 .method-code-name {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.8rem;
   font-weight: 700;
   color: #38bdf8;
@@ -4995,7 +4989,7 @@ span.anchor-alias {
   font-size: 0.88rem;
   color: #ffffff;
   font-weight: 700;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .cyan-text { color: #00d4ff !important; }
@@ -5131,7 +5125,7 @@ span.anchor-alias {
   font-size: 0.78rem;
   font-weight: 600;
   color: #ffffff;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .job-sub {
@@ -5200,7 +5194,7 @@ span.anchor-alias {
   font-size: 1.1rem;
   font-weight: 700;
   color: #ffffff;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   margin-bottom: 6px;
 }
 
@@ -5622,14 +5616,14 @@ span.anchor-alias {
 
 .install-pip-prompt {
   color: var(--accent);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 600;
   flex-shrink: 0;
 }
 
 .install-pip-cmd {
   flex: 1;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.92rem;
   color: #e2e8f0;
   background: none;
@@ -5691,7 +5685,7 @@ span.anchor-alias {
 .install-code-content pre {
   margin: 0;
   padding: 1.5rem 1.6rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.88rem;
   line-height: 1.65;
   color: #e2e8f0;
@@ -6359,7 +6353,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-setup-chip-hardware {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   color: #a1a1aa;
 }
@@ -6454,7 +6448,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-header-metric-value {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 1rem;
   font-weight: 700;
   color: var(--accent);
@@ -6629,7 +6623,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-group-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--accent);
@@ -6681,7 +6675,7 @@ details.faq-accordion-item[open] .faq-chevron {
   color: #ffffff;
   border-radius: 8px;
   padding: 0.55rem 0.75rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.84rem;
   font-weight: 500;
   transition: all 0.2s ease;
@@ -6739,7 +6733,7 @@ details.faq-accordion-item[open] .faq-chevron {
   color: #ffffff;
   border-radius: 8px;
   padding: 0.55rem 0.75rem 0.55rem 2rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.8rem;
   transition: all 0.2s ease;
 }
@@ -6792,7 +6786,7 @@ details.faq-accordion-item[open] .faq-chevron {
 .pg-search-item-meta {
   font-size: 0.68rem;
   color: #a1a1aa;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .pg-search-item-status {
@@ -6832,7 +6826,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-model-detected-shape {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.7rem;
   color: #a1a1aa;
   display: block;
@@ -6926,7 +6920,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-adv-hint {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.68rem;
   color: #71717a;
 }
@@ -7044,7 +7038,7 @@ details.faq-accordion-item[open] .faq-chevron {
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.03);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.7rem;
   font-weight: 700;
   color: #a1a1aa;
@@ -7166,7 +7160,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-badge-method {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 700;
   font-size: 0.86rem;
   color: var(--accent);
@@ -7262,7 +7256,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-stat-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 1.35rem;
   font-weight: 800;
   line-height: 1;
@@ -7355,7 +7349,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-hero-result-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 800;
   font-size: clamp(2.1rem, 5vw, 2.8rem);
   line-height: 1;
@@ -7476,7 +7470,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-knob-chip {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   background: #14141b;
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -7552,7 +7546,7 @@ details.faq-accordion-item[open] .faq-chevron {
 
 .pg-membar-val {
   flex: 0 0 75px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.78rem;
   font-weight: 600;
   color: #f4f4f5;
@@ -7603,7 +7597,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-row-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.76rem;
   color: #38bdf8;
   white-space: nowrap;
@@ -7849,14 +7843,14 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-method-name {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-weight: 700;
   font-size: 0.88rem;
   color: #ffffff;
 }
 
 .pg-method-ratio {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 1.35rem;
   font-weight: 800;
   color: var(--accent);
@@ -7938,7 +7932,7 @@ details.faq-accordion-item[open] .faq-chevron {
 
 .pg-snippet-note code {
   color: var(--accent);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
 }
 
 .pg-copy {
@@ -7960,7 +7954,7 @@ details.faq-accordion-item[open] .faq-chevron {
 .pg-code {
   display: block;
   padding: 1.15rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.84rem;
   line-height: 1.6;
   color: #e4e4e7;
@@ -8033,7 +8027,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .pg-disclaimer code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   color: #d4d4d8;
   background: #14141b;
@@ -8797,7 +8791,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-hero-desc code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.85em;
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.1);
@@ -8851,7 +8845,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-stat-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 2.2rem;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -8924,7 +8918,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-section-tag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -8976,7 +8970,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-takeaway-badge {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -9028,7 +9022,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-badge-chip {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   color: var(--accent);
   background: rgba(var(--accent-rgb), 0.1);
@@ -9065,14 +9059,14 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .metal-seq {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.92rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .metal-speedup-badge {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.74rem;
   font-weight: 800;
   color: #38bdf8;
@@ -9128,7 +9122,7 @@ details.faq-accordion-item[open] .faq-chevron {
 
 .metal-bar-time {
   flex: 0 0 65px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.78rem;
   font-weight: 600;
   color: #e4e4e7;
@@ -9157,7 +9151,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .roofline-kernel-name {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.82rem;
   font-weight: 700;
   color: #ffffff;
@@ -9198,7 +9192,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .roofline-bar-pct {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.86rem;
   font-weight: 800;
   text-align: right;
@@ -9330,7 +9324,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .model-scale-tag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.7rem;
   color: #71717a;
 }
@@ -9361,7 +9355,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .model-metric-row b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.82rem;
   color: #ffffff;
 }
@@ -9446,7 +9440,7 @@ details.faq-accordion-item[open] .faq-chevron {
 
 .gap-ring-num {
   position: absolute;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 1.35rem;
   font-weight: 800;
 }
@@ -9459,7 +9453,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .gap-note {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.76rem;
   color: #71717a;
 }
@@ -9491,7 +9485,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-cli-chip {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.7rem;
   background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
@@ -9505,7 +9499,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .bench-cli-box code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.88rem;
   color: #38bdf8;
 }
@@ -9754,7 +9748,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .eco-stat-val {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.78rem;
   font-weight: 700;
   color: #38bdf8;
@@ -9982,7 +9976,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .eco-mem-delta {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -10096,7 +10090,7 @@ details.faq-accordion-item[open] .faq-chevron {
 }
 
 .eco-diff-file {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.68rem;
   color: rgba(255, 255, 255, 0.75);
   display: flex;
@@ -10109,7 +10103,7 @@ details.faq-accordion-item[open] .faq-chevron {
 
 /* NPM / CLI Terminal Body */
 .eco-body-cli {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.7rem;
   line-height: 1.45;
   display: flex;
@@ -10179,7 +10173,7 @@ details.faq-accordion-item[open] .faq-chevron {
 
 /* Code Body for Rust and Go Cards */
 .eco-body-code {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist Mono', monospace;
   font-size: 0.72rem;
   line-height: 1.45;
   display: flex;
@@ -11096,3 +11090,69 @@ p a:not([class]),
 /* A 280px minimum column is wider than the content box on a 320px phone
    (it overflowed by 8px); cap it at the container width. */
 .model-grid { grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+
+
+/* Shared visual rhythm and restrained surfaces */
+:root {
+  --type-sans: 'Geist', system-ui, -apple-system, sans-serif;
+  --type-mono: 'Geist Mono', ui-monospace, monospace;
+  --radius: 12px;
+}
+body { font-family: var(--type-sans); line-height: 1.6; }
+#hero.hero-redesign {
+  min-height: auto;
+  padding: clamp(5rem, 9vw, 9rem) 1.5rem 4rem;
+  background: #0b0e13;
+}
+
+.hero-redesign .hero-container { max-width: 1040px; }
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .35rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--accent);
+  font: 500 .75rem/1.5 var(--type-mono);
+  letter-spacing: .035em;
+  margin-bottom: 1.75rem;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.hero-redesign .hero-headline {
+  max-width: 850px;
+  font-size: clamp(2.6rem, 6.2vw, 5.5rem);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -.065em;
+}
+.hero-redesign .hero-subheadline {
+  max-width: 620px;
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.6;
+}
+.hero-redesign .hero-cta-group { gap: .75rem; margin-bottom: 1.25rem; }
+.hero-redesign .btn-primary-white, .hero-redesign .btn-secondary-dark {
+  border-radius: 9px;
+  min-height: 46px;
+  font-weight: 600;
+}
+.pill-nav { border-radius: 14px; }
+.section-title { letter-spacing: -.045em; font-weight: 650; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 600px) {
+  #hero.hero-redesign { padding: 4rem 1rem 2.5rem; }
+  .hero-redesign .hero-headline { letter-spacing: -.05em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+:root[data-theme="light"] #hero.hero-redesign { background: #f7f8fb; }
+:root:not([data-theme="dark"]) .hero-redesign .hero-subheadline { text-shadow: none; }

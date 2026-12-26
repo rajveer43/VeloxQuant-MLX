@@ -28,8 +28,8 @@
 
   <!-- Fonts are self-hosted in styles.css (assets/fonts/*.woff2) — no
        third-party hop, no render-blocking preconnect. -->
-  <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/styles.css?v=20261116" />
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/styles.css?v=geist1" />
 
   <script type="application/ld+json">
   {
@@ -108,10 +108,10 @@
       <header class="bench-hero">
         <div class="section-kicker">EMPIRICAL HARDWARE BENCHMARKS</div>
         <h1 class="hero-headline bench-hero-title">
-          Measured on Apple Silicon.<br>Verified across 12 models.
+          Apple Silicon benchmark results.
         </h1>
         <p class="hero-subheadline bench-hero-desc">
-          Real causal-LM generation throughput, attention correlation accuracy, and perplexity measurements on Apple Silicon hardware (M1 through M4). Zero synthetic projections — every result below is measured and reproducible, not estimated.
+          Explore kernel timings, cache memory and model quality measurements. Hardware, models and settings vary by experiment. See each section for its methodology before comparing results.
         </p>
 
         <!-- Executive Metrics Grid -->
@@ -134,7 +134,7 @@
           <div class="bench-stat-card">
             <span class="bench-stat-kicker">RaBitQ Cache Footprint</span>
             <span class="bench-stat-num">5.95×</span>
-            <span class="bench-stat-sub">Exact memory reduction on 7B models</span>
+            <span class="bench-stat-sub">Cache size ratio in the Falcon3-7B experiment</span>
           </div>
         </div>
 
