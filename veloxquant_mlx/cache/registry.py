@@ -624,6 +624,14 @@ _FIELD_HELP: dict[str, str] = {
     "seed": "Random seed for rotations / sketches.",
     "jl_dim": "Johnson-Lindenstrauss projection dimension.",
     "kivi_group_size": "Tokens per min/max quantization group.",
+    "kivi_bias_correction": (
+        "Subtract Tuncer et al. (2026) RTN key quantization bias from attention "
+        "scores before softmax (requires patch_mlx_lm_for_fused_sdpa())."
+    ),
+    "kivi_bias_correction_mode": (
+        "Bias formula for kivi_bias_correction: 'taylor' (fast 2nd-order) or "
+        "'exact' (exact uniform-dither cumulant-generating function)."
+    ),
     "n_sink_tokens": "Number of early attention-sink tokens kept in fp16, never quantized.",
     "svdq_rank": "Latent rank; blank uses the energy threshold instead.",
     "svdq_energy_threshold": "Fraction of singular-value energy to retain.",
