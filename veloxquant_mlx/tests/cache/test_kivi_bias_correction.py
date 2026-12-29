@@ -95,7 +95,9 @@ def test_disabled_by_default_is_bit_identical() -> None:
     assert c_default._k_scales is None
     assert c_off._k_scales is None
     assert c_default.attention_bias(q, scale=64**-0.5) is None
-    assert len(c_default.state) == 3  # plain mlx_lm KVCache.state tuple
+    # Delegates directly to parent mlx_lm KVCache.state (2-tuple on older mlx_lm / py3.10, 3-tuple on newer)
+    assert len(c_default.state) == len(super(KIVIKVCache, c_default).state)
+    assert len(c_default.state) < 4
 
 
 def test_options_dataclass_wires_bias_correction() -> None:
