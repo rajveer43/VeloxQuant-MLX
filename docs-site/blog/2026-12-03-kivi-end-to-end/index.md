@@ -1124,19 +1124,12 @@ def update_and_fetch(self, keys, values):
     n_quant_now = new_boundary - self._n_quantized
     if n_quant_now > 0:
         lo, hi = self._n_quantized, new_boundary
-        k_q = self._quant_dequant_along(
-            self.keys[:, :, lo:hi, :], axis=-2
-        )
-        v_q = self._quant_dequant_along(
-            self.values[:, :, lo:hi, :], axis=-1
-        )
+        k_q = self._quant_dequant_along(self.keys[:, :, lo:hi, :], axis=-2)
+        v_q = self._quant_dequant_along(self.values[:, :, lo:hi, :], axis=-1)
         self.keys[:, :, lo:hi, :] = k_q
         self.values[:, :, lo:hi, :] = v_q
         self._n_quantized = new_boundary
-        k_all, v_all = (
-            self.keys[..., : self.offset, :],
-            self.values[..., : self.offset, :]
-        )
+        k_all, v_all = (self.keys[..., : self.offset, :], self.values[..., : self.offset, :])
 
     self._account_bytes(B, H, S, D, n_quant_now)
     return k_all, v_all
@@ -1183,13 +1176,9 @@ This avoids performing the same quantization operation on older tokens multiple 
 **4. Quantize keys and values along different axes.**
 
 ```python
-k_q = self._quant_dequant_along(
-    self.keys[:, :, lo:hi, :], axis=-2
-)
+k_q = self._quant_dequant_along(self.keys[:, :, lo:hi, :], axis=-2)
 
-v_q = self._quant_dequant_along(
-    self.values[:, :, lo:hi, :], axis=-1
-)
+v_q = self._quant_dequant_along(self.values[:, :, lo:hi, :], axis=-1)
 ```
 
 This is where KIVI's asymmetric grouping strategy appears directly in the code.
@@ -1252,26 +1241,16 @@ xm = mx.moveaxis(x32, axis, -1)  # Move the grouped axis to the end
 
 if pad:
     tail = xm[..., -1:]
-    xm = mx.concatenate(
-        [xm, mx.broadcast_to(tail, xm.shape[:-1] + (pad,))],
-        axis=-1
-    )
+    xm = mx.concatenate([xm, mx.broadcast_to(tail, xm.shape[:-1] + (pad,))], axis=-1)
 
 xg = xm.reshape(xm.shape[:-1] + (n_groups, gs))
 
 gmin = mx.min(xg, axis=-1, keepdims=True)
 gmax = mx.max(xg, axis=-1, keepdims=True)
 
-scale = mx.maximum(
-    (gmax - gmin) / self._levels,
-    self._eps
-)
+scale = mx.maximum((gmax - gmin) / self._levels, self._eps)
 
-codes = mx.clip(
-    mx.round((xg - gmin) / scale),
-    0,
-    self._levels
-)
+codes = mx.clip(mx.round((xg - gmin) / scale), 0, self._levels)
 
 recon = codes * scale + gmin
 recon = recon.reshape(xm.shape)[..., :L]
@@ -1331,10 +1310,7 @@ Each group receives its own quantization range.
 **Calculate the scale.**
 
 ```python
-scale = mx.maximum(
-    (gmax - gmin) / self._levels,
-    self._eps
-)
+scale = mx.maximum((gmax - gmin) / self._levels, self._eps)
 ```
 
 The implementation calculates the distance between representable values.
@@ -1344,11 +1320,7 @@ It also applies the minimum scale safeguard to prevent division by zero.
 **Calculate the integer codes.**
 
 ```python
-codes = mx.clip(
-    mx.round((xg - gmin) / scale),
-    0,
-    self._levels
-)
+codes = mx.clip(mx.round((xg - gmin) / scale), 0, self._levels)
 ```
 
 Every number is mapped to the nearest available integer code.
@@ -1391,10 +1363,7 @@ The relevant method is:
 def _rollback_frontier(self, new_offset: int) -> int:
     gs = self._group_size
 
-    new_nq = min(
-        self._n_quantized,
-        (max(new_offset, 0) // gs) * gs
-    )
+    new_nq = min(self._n_quantized, (max(new_offset, 0) // gs) * gs)
 
     n_rolled = self._n_quantized - new_nq
     self._n_quantized = new_nq
@@ -1898,9 +1867,7 @@ Here is a minimal example:
 import mlx_lm
 from veloxquant_mlx import KVCacheConfig, KVCacheBuilder
 
-model, tokenizer = mlx_lm.load(
-    "mlx-community/Llama-3.2-1B-Instruct-4bit"
-)
+model, tokenizer = mlx_lm.load("mlx-community/Llama-3.2-1B-Instruct-4bit")
 
 config = KVCacheConfig(
     method="kivi",
@@ -1911,32 +1878,17 @@ config = KVCacheConfig(
 
 cache = KVCacheBuilder.for_model(model, config)
 
-prompt = (
-    "Explain in two sentences why a KV cache "
-    "grows during generation."
-)
+prompt = "Explain in two sentences why a KV cache grows during generation."
 
-text = mlx_lm.generate(
-    model,
-    tokenizer,
-    prompt=prompt,
-    max_tokens=200,
-    prompt_cache=cache
-)
+text = mlx_lm.generate(model, tokenizer, prompt=prompt, max_tokens=200, prompt_cache=cache)
 
 print(text)
 
 layer = cache[0]
 
-print(
-    "tokens:", layer.offset,
-    "frontier:", layer._n_quantized
-)
+print("tokens:", layer.offset, "frontier:", layer._n_quantized)
 
-print(
-    "accounting estimate: %.2fx"
-    % layer.effective_compression_ratio
-)
+print("accounting estimate: %.2fx" % layer.effective_compression_ratio)
 ```
 
 Let's understand the configuration.

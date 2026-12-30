@@ -249,7 +249,15 @@ _CACHE_CLASS_VARIANTS: tuple[tuple[str, str], ...] = (_KIVI_PACKED_CLASS,)
 # Methods whose cache class reads KVCacheConfig.bit_width_inlier; every other
 # method ignores it (#901). Pinned by a synthetic test over all methods.
 _INLIER_BITS_METHODS: frozenset[str] = frozenset(
-    {"kivi", "kivi_sink", "turboquant_rvq", "turboquant_mse", "turboquant_prod", "polar", "spectral"}
+    {
+        "kivi",
+        "kivi_sink",
+        "turboquant_rvq",
+        "turboquant_mse",
+        "turboquant_prod",
+        "polar",
+        "spectral",
+    }
 )
 
 # Generated from the flat-field groupings in this file's history; maps each
@@ -599,7 +607,9 @@ class KVCacheConfig:
     palu_hi_fraction: float = 0.25  # fraction of latent channels at hi_bit
     palu_group_size: int = 32  # token group size for latent quantization
     palu_quantize_values: bool = True  # low-rank + mixed-bit values too (False = LR-only)
-    palu_min_fit_rows: int = 0  # hold rows raw until this many arrive, then fit once (0 = fit on the first call)
+    palu_min_fit_rows: int = (
+        0  # hold rows raw until this many arrive, then fit once (0 = fit on the first call)
+    )
     # --- CacheGen configuration (entropy-coded byte model over group quant) ----
     cachegen_bits: int = 4  # base group-quant bit-width (shallowest layer group)
     cachegen_group_size: int = 32  # token group size

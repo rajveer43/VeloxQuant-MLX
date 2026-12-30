@@ -388,17 +388,50 @@ _MATURITY: dict[str, Maturity] = {
     ),
     **dict.fromkeys(
         [
-            "turboquant_prod", "turboquant_mse", "polar", "qjl", "spectral",
-            "a2ats", "adakv", "anchorkv", "rocketkv", "age_tiered", "nestedkv", "amc",
+            "turboquant_prod",
+            "turboquant_mse",
+            "polar",
+            "qjl",
+            "spectral",
+            "a2ats",
+            "adakv",
+            "anchorkv",
+            "rocketkv",
+            "age_tiered",
+            "nestedkv",
+            "amc",
         ],
         Maturity.EXPERIMENTAL,
     ),
     **dict.fromkeys(
         [
-            "vecinfer", "kivi_sink", "svdq", "kitty", "xquant", "kvquant", "palu",
-            "cachegen", "minicache", "gear", "zipcache", "streaming_llm", "h2o",
-            "tova", "pyramidkv", "squeeze", "chunkkv", "cam", "xkv", "nsnquant",
-            "knorm", "skvq", "qfilters", "keyformer", "morphkv", "kvzip", "kvtc",
+            "vecinfer",
+            "kivi_sink",
+            "svdq",
+            "kitty",
+            "xquant",
+            "kvquant",
+            "palu",
+            "cachegen",
+            "minicache",
+            "gear",
+            "zipcache",
+            "streaming_llm",
+            "h2o",
+            "tova",
+            "pyramidkv",
+            "squeeze",
+            "chunkkv",
+            "cam",
+            "xkv",
+            "nsnquant",
+            "knorm",
+            "skvq",
+            "qfilters",
+            "keyformer",
+            "morphkv",
+            "kvzip",
+            "kvtc",
             "curdkv",
         ],
         Maturity.BETA,
@@ -845,9 +878,7 @@ def _run_probe(method: str) -> tuple[ServeTier, str | None]:
         # same Literal back via reflection (see its docstring) — mypy can't
         # see that connection through the reflection, but the invariant holds.
         cache = KVCacheFactory.create(
-            KVCacheConfig(
-                method=cast(MethodName, method), head_dim=128, seed=42
-            )
+            KVCacheConfig(method=cast(MethodName, method), head_dim=128, seed=42)
         )
     except Exception as exc:  # construction failure is itself disqualifying
         return ServeTier.CRASHES, f"cache construction failed: {type(exc).__name__}: {exc}"
@@ -929,9 +960,7 @@ def telemetry_coverage(method: str) -> TelemetryCoverage:
         # method always originates from all_method_names() — see the
         # analogous comment in _run_probe.
         cache = KVCacheFactory.create(
-            KVCacheConfig(
-                method=cast(MethodName, method), head_dim=128, seed=42
-            )
+            KVCacheConfig(method=cast(MethodName, method), head_dim=128, seed=42)
         )
         # Callers only reach here when tier.is_servable, which _run_probe
         # already established means cache subclasses mlx_lm's KVCache (see its

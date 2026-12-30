@@ -542,9 +542,7 @@ def test_trim_to_empty_matches_fresh_group():
     _prefill_and_settle(reused, kb, vb, settle_k, settle_v)
 
     for f, r in zip(fresh, reused):
-        np.testing.assert_allclose(
-            np.array(r._V_g.tolist()), np.array(f._V_g.tolist()), atol=1e-6
-        )
+        np.testing.assert_allclose(np.array(r._V_g.tolist()), np.array(f._V_g.tolist()), atol=1e-6)
         assert r.rank == f.rank
 
 
