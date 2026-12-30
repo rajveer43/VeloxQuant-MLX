@@ -177,12 +177,12 @@ To skip a long prefill across process restarts, save the per-layer cache list to
 import veloxquant_mlx as vq
 
 caches = vq.KVCacheBuilder.for_model(model, config)
-model(prompt_tokens, cache=caches)                   # prefill
+model(prompt_tokens, cache=caches)  # prefill
 vq.save_prompt_cache("prefix.safetensors", caches, metadata={"model": "llama-3.2-3b"})
 
 # ... later, possibly in a new process (same model weights):
 caches = vq.load_prompt_cache("prefix.safetensors")
-model(next_tokens, cache=caches)                     # continues exactly where it stopped
+model(next_tokens, cache=caches)  # continues exactly where it stopped
 ```
 
 A loaded cache continues exactly where the saved one stopped: the next `update_and_fetch` returns the same K/V, and byte counters, eviction scores, running statistics and the `trim()` history carry over. Layers that share a cross-layer coordinator (`xquant`, `minicache`, `xkv`, ...) are restored still sharing one. Plain mlx_lm caches in a hybrid model's list (`KVCache`, `RotatingKVCache`, ...) are saved and restored too.

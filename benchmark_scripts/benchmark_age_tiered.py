@@ -58,7 +58,7 @@ if __package__:
     from .result_format import (
         collect_tokens,
         estimated_full_kv_ratio,
-    estimated_split_kv_ratios,
+        estimated_split_kv_ratios,
         metrics,
         new_run,
         prompt_hash,
@@ -68,7 +68,7 @@ else:
     from result_format import (
         collect_tokens,
         estimated_full_kv_ratio,
-    estimated_split_kv_ratios,
+        estimated_split_kv_ratios,
         metrics,
         new_run,
         prompt_hash,
@@ -303,8 +303,10 @@ def _reconstruction_error(model, tokenizer, text: str, build_caches_fn, max_toke
         fp16_k32 = fp16_k.astype(mx.float32)
         test_k32 = test_k.astype(mx.float32)
         n = min(
-            getattr(fp16_c, "offset", 0), getattr(test_c, "offset", 0),
-            fp16_k32.shape[2], test_k32.shape[2],
+            getattr(fp16_c, "offset", 0),
+            getattr(test_c, "offset", 0),
+            fp16_k32.shape[2],
+            test_k32.shape[2],
         )
         if n == 0:
             continue
@@ -361,7 +363,9 @@ def _run_config(
 def _software():
     versions = {"python": platform.python_version()}
     for key, distribution in (
-        ("mlx", "mlx"), ("mlx_lm", "mlx-lm"), ("veloxquant_mlx", "VeloxQuant-MLX")
+        ("mlx", "mlx"),
+        ("mlx_lm", "mlx-lm"),
+        ("veloxquant_mlx", "VeloxQuant-MLX"),
     ):
         try:
             versions[key] = importlib.metadata.version(distribution)
@@ -375,8 +379,12 @@ def _git_commit():
 
     try:
         return subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent.parent,
-            capture_output=True, text=True, check=True, timeout=5,
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parent.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=5,
         ).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return None
@@ -393,7 +401,9 @@ def main() -> int:
     parser.add_argument("--group-size", type=int, default=32)
     parser.add_argument("--age-recent-boundary", type=int, default=128)
     parser.add_argument("--age-mid-boundary", type=int, default=1024)
-    parser.add_argument("--output", default=None, help="New JSON path; existing files are never overwritten")
+    parser.add_argument(
+        "--output", default=None, help="New JSON path; existing files are never overwritten"
+    )
     args = parser.parse_args()
     if args.max_tokens <= 0 or args.ppl_tokens < 4 or args.group_size <= 0:
         parser.error("max-tokens and group-size must be positive; ppl-tokens must be at least 4")

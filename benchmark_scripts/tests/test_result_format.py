@@ -1,4 +1,5 @@
 """Portable tests for benchmark serialization and legacy conversion."""
+
 import json
 import math
 import tempfile
@@ -20,9 +21,15 @@ from benchmark_scripts.result_format import (
 
 
 def example():
-    return new_run("age_tiered", "org/model", {}, {}, {}, {}, [
-        {"name": "baseline", "metrics": metrics(throughput_tokens_per_second=2.0)}
-    ])
+    return new_run(
+        "age_tiered",
+        "org/model",
+        {},
+        {},
+        {},
+        {},
+        [{"name": "baseline", "metrics": metrics(throughput_tokens_per_second=2.0)}],
+    )
 
 
 class ResultFormatTests(unittest.TestCase):
@@ -31,7 +38,9 @@ class ResultFormatTests(unittest.TestCase):
             first = write_results(example(), root=directory)
             second = write_results(example(), root=directory)
             self.assertNotEqual(first, second)
-            self.assertEqual(load_results(first)["results"][0]["metrics"]["throughput_tokens_per_second"], 2)
+            self.assertEqual(
+                load_results(first)["results"][0]["metrics"]["throughput_tokens_per_second"], 2
+            )
             with self.assertRaises(FileExistsError):
                 write_results(example(), path=first)
 
@@ -52,14 +61,24 @@ class ResultFormatTests(unittest.TestCase):
     def test_legacy_age_tiered(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "legacy.json"
-            path.write_text(json.dumps({
-                "model": "org/model", "age_recent_boundary": 32,
-                "prompt_tokens": 123, "results": [{
-                    "name": "tiered", "full_kv_compression": 4,
-                    "avg_bits_estimate": 2, "attention_reconstruction_mse": 0.5,
-                    "tokens_generated": 41,
-                }]
-            }))
+            path.write_text(
+                json.dumps(
+                    {
+                        "model": "org/model",
+                        "age_recent_boundary": 32,
+                        "prompt_tokens": 123,
+                        "results": [
+                            {
+                                "name": "tiered",
+                                "full_kv_compression": 4,
+                                "avg_bits_estimate": 2,
+                                "attention_reconstruction_mse": 0.5,
+                                "tokens_generated": 41,
+                            }
+                        ],
+                    }
+                )
+            )
             run = load_results(path)
             row = run["results"][0]
             self.assertEqual(row["metrics"]["effective_bits_per_element"], 4)
@@ -70,9 +89,13 @@ class ResultFormatTests(unittest.TestCase):
 
     def test_accounting(self):
         age = SimpleNamespace(full_seq_bytes=160, age_tiered_bytes=40)
-        kivi = SimpleNamespace(fp16_key_bytes=80, fp16_value_bytes=80,
-                               compressed_key_bytes=10, compressed_value_bytes=10,
-                               residual_fp16_bytes=20)
+        kivi = SimpleNamespace(
+            fp16_key_bytes=80,
+            fp16_value_bytes=80,
+            compressed_key_bytes=10,
+            compressed_value_bytes=10,
+            residual_fp16_bytes=20,
+        )
         self.assertEqual(estimated_full_kv_ratio([age, kivi]), 4)
         self.assertEqual(estimated_split_kv_ratios([kivi]), (4, 4))
         self.assertEqual(estimated_split_kv_ratios([age]), (None, None))
