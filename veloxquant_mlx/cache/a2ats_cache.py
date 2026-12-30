@@ -301,9 +301,7 @@ class A2ATSKVCache(_MLXKVCache):
                 )
             else:
                 idx_parts.append(
-                    a2ats_query_aware_assignment_rows(
-                        sub, self._codebook, sub, beta=self._beta
-                    )
+                    a2ats_query_aware_assignment_rows(sub, self._codebook, sub, beta=self._beta)
                 )
         indices = mx.stack(idx_parts, axis=1)  # [N, n_sub]
         return dequantize_vq(indices, self._codebook).astype(out_dtype)  # [N, D]

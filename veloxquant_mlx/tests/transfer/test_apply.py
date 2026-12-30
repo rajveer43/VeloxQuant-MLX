@@ -146,9 +146,7 @@ def test_unload_after_frees_memory_for_a_disk_backed_mapper(pair, tmp_path):
 
     source, _, mapper, pos = pair
     mapper.save(tmp_path)
-    weight_bytes = sum(
-        t.nbytes for lm in mapper.layers for t in (lm.w_k, lm.b_k, lm.w_v, lm.b_v)
-    )
+    weight_bytes = sum(t.nbytes for lm in mapper.layers for t in (lm.w_k, lm.b_k, lm.w_v, lm.b_v))
     del mapper
     gc.collect()
     mx.eval(*[a for kv in source.values() for a in kv])

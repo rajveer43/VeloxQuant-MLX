@@ -54,17 +54,10 @@ Use the OpenAI Python SDK:
 ```python
 from openai import OpenAI
 
-client = OpenAI(
-    base_url="http://127.0.0.1:8000/v1",
-    api_key="not-needed"
-)
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="not-needed")
 
 response = client.chat.completions.create(
-    model="default_model",
-    messages=[
-        {"role": "user", "content": "Say hi"}
-    ],
-    max_tokens=50
+    model="default_model", messages=[{"role": "user", "content": "Say hi"}], max_tokens=50
 )
 
 print(response.choices[0].message.content)

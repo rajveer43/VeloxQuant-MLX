@@ -1,4 +1,5 @@
 """Versioned benchmark results and legacy import helpers. No MLX dependency."""
+
 from __future__ import annotations
 
 import hashlib
@@ -11,10 +12,17 @@ from pathlib import Path
 
 SCHEMA_VERSION = "1.0"
 METRICS = (
-    "throughput_tokens_per_second", "peak_memory_mib", "elapsed_seconds",
-    "tokens_generated", "prompt_tokens", "key_compression_ratio",
-    "value_compression_ratio", "full_kv_compression_ratio",
-    "effective_bits_per_element", "perplexity", "key_reconstruction_mse",
+    "throughput_tokens_per_second",
+    "peak_memory_mib",
+    "elapsed_seconds",
+    "tokens_generated",
+    "prompt_tokens",
+    "key_compression_ratio",
+    "value_compression_ratio",
+    "full_kv_compression_ratio",
+    "effective_bits_per_element",
+    "perplexity",
+    "key_reconstruction_mse",
     "value_reconstruction_mse",
 )
 
@@ -80,16 +88,26 @@ def estimated_full_kv_ratio(caches, is_baseline=False):
         if hasattr(cache, "age_tiered_bytes"):
             original += cache.full_seq_bytes
             packed += cache.age_tiered_bytes
-        elif all(hasattr(cache, attr) for attr in (
-            "fp16_key_bytes", "fp16_value_bytes", "compressed_key_bytes",
-            "compressed_value_bytes", "residual_fp16_bytes",
-        )):
+        elif all(
+            hasattr(cache, attr)
+            for attr in (
+                "fp16_key_bytes",
+                "fp16_value_bytes",
+                "compressed_key_bytes",
+                "compressed_value_bytes",
+                "residual_fp16_bytes",
+            )
+        ):
             original += cache.fp16_key_bytes + cache.fp16_value_bytes
-            packed += (cache.compressed_key_bytes + cache.compressed_value_bytes
-                       + cache.residual_fp16_bytes)
+            packed += (
+                cache.compressed_key_bytes
+                + cache.compressed_value_bytes
+                + cache.residual_fp16_bytes
+            )
         else:
             return None
     return original / packed if original > 0 and packed > 0 else None
+
 
 def estimated_split_kv_ratios(caches):
     """KIVI accounts equal-sized fp16 residual keys and values."""
@@ -97,10 +115,16 @@ def estimated_split_kv_ratios(caches):
     if not caches:
         return None, None
     for cache in caches:
-        if not all(hasattr(cache, attr) for attr in (
-            "fp16_key_bytes", "fp16_value_bytes", "compressed_key_bytes",
-            "compressed_value_bytes", "residual_fp16_bytes",
-        )):
+        if not all(
+            hasattr(cache, attr)
+            for attr in (
+                "fp16_key_bytes",
+                "fp16_value_bytes",
+                "compressed_key_bytes",
+                "compressed_value_bytes",
+                "residual_fp16_bytes",
+            )
+        ):
             return None, None
         residual = cache.residual_fp16_bytes / 2
         key_original += cache.fp16_key_bytes
@@ -118,17 +142,19 @@ def prompt_hash(prompt):
 
 
 def new_run(benchmark, model, hardware, software, configuration, dataset, results):
-    return validate({
-        "schema_version": SCHEMA_VERSION,
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "benchmark": {"name": benchmark},
-        "model": {"id": model},
-        "hardware": hardware,
-        "software": software,
-        "configuration": configuration,
-        "dataset": dataset,
-        "results": results,
-    })
+    return validate(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "created_at_utc": datetime.now(timezone.utc).isoformat(),
+            "benchmark": {"name": benchmark},
+            "model": {"id": model},
+            "hardware": hardware,
+            "software": software,
+            "configuration": configuration,
+            "dataset": dataset,
+            "results": results,
+        }
+    )
 
 
 def load_results(path):
@@ -140,59 +166,76 @@ def load_results(path):
         raise ValueError("Unrecognized legacy result format")
     rows = []
     for row in data["results"]:
-        rows.append({
-            "name": row["name"],
-            "metrics": metrics(
-                throughput_tokens_per_second=row.get("throughput_tok_s"),
-                peak_memory_mib=row.get("peak_mb"),
-                elapsed_seconds=row.get("elapsed_s"),
-                tokens_generated=row.get("tokens_generated"),
-                prompt_tokens=data.get("prompt_tokens"),
-                full_kv_compression_ratio=row.get("full_kv_compression"),
-                effective_bits_per_element=(
-                    16 / row["full_kv_compression"]
-                    if row.get("full_kv_compression", 0) and row["full_kv_compression"] > 0
-                    else None
+        rows.append(
+            {
+                "name": row["name"],
+                "metrics": metrics(
+                    throughput_tokens_per_second=row.get("throughput_tok_s"),
+                    peak_memory_mib=row.get("peak_mb"),
+                    elapsed_seconds=row.get("elapsed_s"),
+                    tokens_generated=row.get("tokens_generated"),
+                    prompt_tokens=data.get("prompt_tokens"),
+                    full_kv_compression_ratio=row.get("full_kv_compression"),
+                    effective_bits_per_element=(
+                        16 / row["full_kv_compression"]
+                        if row.get("full_kv_compression", 0) and row["full_kv_compression"] > 0
+                        else None
+                    ),
+                    perplexity=row.get("perplexity"),
+                    key_reconstruction_mse=row.get("attention_reconstruction_mse"),
                 ),
-                perplexity=row.get("perplexity"),
-                key_reconstruction_mse=row.get("attention_reconstruction_mse"),
-            ),
-            "sample_output": row.get("sample_output"),
-            "legacy_avg_bits_estimate": row.get("avg_bits_estimate"),
-        })
-    return validate({
-        "schema_version": SCHEMA_VERSION,
-        "created_at_utc": None,
-        "benchmark": {"name": "age_tiered"},
-        "model": {"id": data.get("model")},
-        "hardware": data.get("hardware") or {},
-        "software": {},
-        "configuration": {k: data.get(k) for k in (
-            "max_tokens", "ppl_tokens", "group_size", "age_recent_boundary", "age_mid_boundary"
-        )},
-        "dataset": {"prompt_excerpt": data.get("prompt"), "prompt_sha256": None},
-        "provenance": {
-            "source_format": "legacy_age_tiered",
-            "source_path": str(path),
-            "notes": [
-                "Legacy token counts were obtained by re-tokenizing output text.",
-                "Legacy avg_bits_estimate may be nominal or estimated from the first layer; effective bits here are derived from the reported full KV ratio.",
-                "Legacy full KV compression is a storage estimate.",
-            ],
-        },
-        "results": rows,
-    })
+                "sample_output": row.get("sample_output"),
+                "legacy_avg_bits_estimate": row.get("avg_bits_estimate"),
+            }
+        )
+    return validate(
+        {
+            "schema_version": SCHEMA_VERSION,
+            "created_at_utc": None,
+            "benchmark": {"name": "age_tiered"},
+            "model": {"id": data.get("model")},
+            "hardware": data.get("hardware") or {},
+            "software": {},
+            "configuration": {
+                k: data.get(k)
+                for k in (
+                    "max_tokens",
+                    "ppl_tokens",
+                    "group_size",
+                    "age_recent_boundary",
+                    "age_mid_boundary",
+                )
+            },
+            "dataset": {"prompt_excerpt": data.get("prompt"), "prompt_sha256": None},
+            "provenance": {
+                "source_format": "legacy_age_tiered",
+                "source_path": str(path),
+                "notes": [
+                    "Legacy token counts were obtained by re-tokenizing output text.",
+                    "Legacy avg_bits_estimate may be nominal or estimated from the first layer; effective bits here are derived from the reported full KV ratio.",
+                    "Legacy full KV compression is a storage estimate.",
+                ],
+            },
+            "results": rows,
+        }
+    )
 
 
 def write_results(run, path=None, root="benchmarks/results"):
     """Write exclusively so an existing run is never overwritten."""
     validate(run)
     if path is None:
+
         def slug(value):
             return re.sub(r"[^a-zA-Z0-9._-]+", "-", value or "").strip(".-") or "unknown"
+
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        path = (Path(root) / slug(run["benchmark"]["name"]) /
-                slug(run["model"]["id"]) / f"{stamp}-{uuid.uuid4().hex[:8]}.json")
+        path = (
+            Path(root)
+            / slug(run["benchmark"]["name"])
+            / slug(run["model"]["id"])
+            / f"{stamp}-{uuid.uuid4().hex[:8]}.json"
+        )
     path = Path(path)
     payload = json.dumps(run, indent=2, allow_nan=False) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)

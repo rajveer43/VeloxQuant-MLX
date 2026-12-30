@@ -104,8 +104,11 @@ for path in ["first.json", "second.json"]:
     run = load_results(path)
     print(path, run["model"]["id"], run["configuration"])
     for row in run["results"]:
-        print(row["name"], row["metrics"]["perplexity"],
-              row["metrics"]["throughput_tokens_per_second"])
+        print(
+            row["name"],
+            row["metrics"]["perplexity"],
+            row["metrics"]["throughput_tokens_per_second"],
+        )
 ```
 
 The original root JSON and other public dataset paths remain available to
