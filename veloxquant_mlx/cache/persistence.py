@@ -31,6 +31,8 @@ from typing import Any
 import mlx.core as mx
 import numpy as np
 
+from veloxquant_mlx.cache._mlx_lm_compat import reconstruct_mlx_lm_cache
+
 __all__ = [
     "PromptCacheNotSupportedError",
     "PromptCacheFormatError",
@@ -371,9 +373,13 @@ def load_prompt_cache(file_name: str | Path, return_metadata: bool = False) -> A
             cls = getattr(mlx_cache, name, None)
             if not (isinstance(cls, type) and hasattr(cls, "from_state")):
                 raise PromptCacheFormatError(f"layer {i}: {name!r} is not a known mlx_lm cache")
-            obj = cls.from_state(dec.decode(layer["state"]))
-            if "meta_state" in layer:
-                obj.meta_state = dec.decode(layer["meta_state"])
+            has_meta_state = "meta_state" in layer
+            obj = reconstruct_mlx_lm_cache(
+                cls,
+                dec.decode(layer["state"]),
+                dec.decode(layer["meta_state"]) if has_meta_state else None,
+                has_meta_state=has_meta_state,
+            )
             out.append(obj)
         else:
             raise PromptCacheFormatError(f"layer {i}: unknown layer kind {layer['kind']!r}")
