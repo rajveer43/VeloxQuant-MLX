@@ -35,6 +35,7 @@ from veloxquant_mlx.allocators.vecinfer import (
     quantize_vq,
     walsh_hadamard_matrix,
 )
+from veloxquant_mlx.cache._mlx_lm_compat import get_mlx_kvcache_state, set_mlx_kvcache_state
 from veloxquant_mlx.core.exceptions import QuantizerConfigError
 from veloxquant_mlx.metal import metal_available
 from veloxquant_mlx.metal.fused_sdpa import supports_shape as _fused_supports_shape
@@ -550,7 +551,7 @@ class VecInferKVCache(_MLXKVCache):
             # keeps working after a restore. Saving only the indices (the
             # memory-bound layout) dropped the fp16 buffers and restored a
             # cache whose prefix was all zeros (#968).
-            parent = tuple(super().state)
+            parent = get_mlx_kvcache_state(_MLXKVCache, self)
             if self._stored_k_indices is None:
                 return parent
             return (*parent, self._stored_k_indices, self._stored_v_indices)
@@ -579,8 +580,8 @@ class VecInferKVCache(_MLXKVCache):
             return
         if not self._memory_bound:
             v = tuple(v)
-            n_parent = len(_MLXKVCache.state.fget(self))  # type: ignore[union-attr]
-            _MLXKVCache.state.fset(self, v[:n_parent])  # type: ignore[union-attr]
+            n_parent = len(get_mlx_kvcache_state(_MLXKVCache, self))
+            set_mlx_kvcache_state(_MLXKVCache, self, v[:n_parent])
             if len(v) == n_parent + 2:
                 self._stored_k_indices, self._stored_v_indices = v[n_parent:]
                 self._stored_S_kv = int(self.offset)
