@@ -396,6 +396,36 @@ def _memory_bound_mask_parameters(mask, queries: mx.array, kv_length: int) -> tu
     raise ValueError(error)
 
 
+def _combine_mask_with_bias(mask, bias: mx.array, queries: mx.array, kv_length: int) -> mx.array:
+    """Combine an existing SDPA mask with an additive attention-score bias.
+
+    Preserves ``None``, ``"causal"`` (tail-aligned to ``kv_length``), boolean
+    masks, and additive float masks while adding ``bias`` of shape
+    ``[B, H_q, S_q, S_kv]``.
+    """
+    target_dtype = queries.dtype
+    bias = bias.astype(target_dtype)
+    if mask is None:
+        return bias
+    if isinstance(mask, str) and mask == "causal":
+        s_q = queries.shape[-2]
+        if s_q == 1:
+            return bias
+        q_pos = mx.arange(kv_length - s_q, kv_length)[:, None]
+        k_pos = mx.arange(kv_length)[None, :]
+        causal_ok = k_pos <= q_pos
+        return mx.where(causal_ok, bias, mx.array(float("-inf"), dtype=target_dtype))
+    if isinstance(mask, mx.array):
+        if mask.dtype == mx.bool_:
+            return mx.where(mask, bias, mx.array(float("-inf"), dtype=target_dtype))
+        if mx.issubdtype(mask.dtype, mx.floating):
+            return mask.astype(target_dtype) + bias
+    raise ValueError(
+        "Attention-bias correction cannot combine with unsupported mask "
+        f"of type {type(mask).__name__}."
+    )
+
+
 def _make_patched_sdpa(original):
     def _patched_sdpa(queries, keys, values, cache, scale, mask, sinks=None):
         # Memory-bound caches return sentinel K/V, never usable dense tensors.
@@ -411,6 +441,12 @@ def _make_patched_sdpa(original):
                 raise RuntimeError("Memory-bound cache requires a callable fused_sdpa method.")
             causal, window = _memory_bound_mask_parameters(mask, queries, keys.shape[-2])
             return cache.fused_sdpa(queries, scale=scale, causal=causal, sliding_window=window)
+        if getattr(cache, "_bias_correction", False) and callable(
+            getattr(cache, "attention_bias", None)
+        ):
+            bias = cache.attention_bias(queries, scale=scale)
+            if bias is not None:
+                mask = _combine_mask_with_bias(mask, bias, queries, keys.shape[-2])
         return original(queries, keys, values, cache=cache, scale=scale, mask=mask, sinks=sinks)
 
     return _patched_sdpa

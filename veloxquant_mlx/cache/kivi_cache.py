@@ -113,6 +113,20 @@ class KIVIKVCache(_MLXKVCache):
         self._levels = (1 << self._b) - 1
         self._eps = 1e-8
 
+        # Opt-in RTN key attention-score bias correction (#1059; Tuncer et al.,
+        # 2026, arXiv:2605.26266).  Disabled by default so outputs and memory
+        # are bit-identical to plain KIVI unless explicitly requested.
+        self._bias_correction: bool = bool(getattr(config, "kivi_bias_correction", False))
+        bias_mode = str(getattr(config, "kivi_bias_correction_mode", "taylor"))
+        if bias_mode not in ("taylor", "exact"):
+            raise QuantizerConfigError(
+                f"KIVIKVCache: kivi_bias_correction_mode={bias_mode!r} must be 'taylor' or 'exact'."
+            )
+        self._bias_correction_mode: str = bias_mode
+        # Retained per-group key quantization step sizes Δ of shape
+        # [B, H_kv, G, D] (float32), populated only when _bias_correction=True.
+        self._k_scales: mx.array | None = None
+
         # Resolve Metal acceleration flag (#164).  Three-state, matching
         # VecInferKVCache:
         #   None  → auto-detect (silent fallback)
@@ -254,7 +268,15 @@ class KIVIKVCache(_MLXKVCache):
         n_quant_now = new_boundary - self._n_quantized
         if n_quant_now > 0:
             lo, hi = self._n_quantized, new_boundary
-            k_q = self._quant_dequant_along(self.keys[:, :, lo:hi, :], axis=-2)
+            k_slice = self.keys[:, :, lo:hi, :]
+            if self._bias_correction:
+                new_scales = self._compute_key_scales(k_slice)
+                self._k_scales = (
+                    new_scales
+                    if self._k_scales is None
+                    else mx.concatenate([self._k_scales, new_scales], axis=2)
+                )
+            k_q = self._quant_dequant_along(k_slice, axis=-2)
             v_q = self._quant_dequant_along(self.values[:, :, lo:hi, :], axis=-1)
             self.keys[:, :, lo:hi, :] = k_q
             self.values[:, :, lo:hi, :] = v_q
@@ -263,6 +285,177 @@ class KIVIKVCache(_MLXKVCache):
 
         self._account_bytes(B, H, S, D, n_quant_now)
         return k_all, v_all
+
+    # ------------------------------------------------------------------
+    # Attention-score bias correction (#1059; Tuncer et al., 2026)
+    # ------------------------------------------------------------------
+    def _compute_key_scales(self, x: mx.array) -> mx.array:
+        """Compute per-channel group step sizes Δ for a group-aligned key block.
+
+        Args:
+            x: Unquantized key slice of shape ``[B, H_kv, n_q, D]`` where
+                ``n_q`` is a positive multiple of ``self._group_size``.
+
+        Returns:
+            ``[B, H_kv, n_q // group_size, D]`` float32 step sizes
+            ``(max - min) / (2**b - 1)``.  Constant groups (``max == min``)
+            produce ``0.0`` because they incur zero quantization noise.
+        """
+        B, H, n_q, D = x.shape
+        gs = self._group_size
+        xg = x.astype(mx.float32).reshape(B, H, n_q // gs, gs, D)
+        gmin = mx.min(xg, axis=3)
+        gmax = mx.max(xg, axis=3)
+        return (gmax - gmin) / self._levels
+
+    def _get_key_scales(self) -> mx.array | None:
+        """Return retained per-group key step sizes ``[B, H_kv, G, D]`` (float32)."""
+        return self._k_scales
+
+    @staticmethod
+    def _exact_log_sinhc(alpha: mx.array) -> mx.array:
+        """Numerically stable ``log(sinh(alpha) / alpha)`` for ``alpha >= 0``.
+
+        Uses the 6th-order series ``a^2/6 - a^4/180 + a^6/2835`` for
+        ``a < 0.1`` (truncation error < 1e-12, avoiding both ``0/0`` and
+        catastrophic cancellation in ``1 - exp(-2a)``) and the overflow-free
+        identity ``a + log1p(-exp(-2a)) - log(2a)`` for ``a >= 0.1``.
+        """
+        a2 = alpha * alpha
+        small = a2 * (1.0 / 6.0 + a2 * (-1.0 / 180.0 + a2 / 2835.0))
+        safe_a = mx.maximum(alpha, 0.1)
+        large = safe_a + mx.log1p(-mx.exp(-2.0 * safe_a)) - mx.log(2.0 * safe_a)
+        return mx.where(alpha < 0.1, small, large)
+
+    def attention_bias(self, queries: mx.array, scale: float) -> mx.array | None:
+        """Compute the additive attention-score bias ``-B`` for RTN-quantized keys.
+
+        Under uniform RTN dithering ``eps_c ~ U(-Delta_c/2, +Delta_c/2)``,
+        softmax exponentiation inflates expected scores by::
+
+            B_{q, i} = sum_c log(sinh(alpha_{q, i, c}) / alpha_{q, i, c}),
+            alpha_{q, i, c} = 0.5 * scale * |q_c| * Delta_{i, c}
+
+        With 2nd-order Taylor approximation (``mode="taylor"``)::
+
+            B_{q, i} ~= (scale^2 / 24) * sum_c q_c^2 * Delta_{i, c}^2
+
+        Because KIVI's per-channel key step sizes are constant across each
+        ``group_size``-token block, the bias is computed once per group
+        (``G = _n_quantized // group_size``) and broadcast across the group's
+        tokens, with exact ``0.0`` on the fp16 residual tail.
+
+        Args:
+            queries: Query tensor of shape ``[B, H_q, S_q, D]``.
+            scale: Attention scale factor (typically ``1 / sqrt(D)``).
+
+        Returns:
+            Additive bias tensor of shape ``[B, H_q, S_q, S_kv]`` in
+            ``queries.dtype`` (non-positive on quantized tokens, ``0.0`` on
+            residual tokens), or ``None`` when bias correction is disabled or
+            no tokens have been quantized yet.
+        """
+        if not self._bias_correction or self._n_quantized == 0:
+            return None
+        delta = self._get_key_scales()
+        if delta is None or delta.shape[2] == 0:
+            return None
+
+        B, H_q, S_q, D = queries.shape
+        _, H_kv, G, _ = delta.shape
+        if H_q % H_kv != 0:
+            raise ValueError(
+                f"KIVIKVCache.attention_bias: H_q={H_q} must be a multiple of H_kv={H_kv}."
+            )
+        n_rep = H_q // H_kv
+        s = float(scale)
+
+        if self._bias_correction_mode == "taylor":
+            q2 = queries.astype(mx.float32)
+            q2 = q2 * q2
+            d2 = delta * delta  # [B, H_kv, G, D]
+            if n_rep > 1:
+                q2_g = q2.reshape(B, H_kv, n_rep * S_q, D)
+                b_group = (q2_g @ mx.swapaxes(d2, -2, -1)).reshape(B, H_q, S_q, G)
+            else:
+                b_group = q2 @ mx.swapaxes(d2, -2, -1)
+            b_group = b_group * ((s * s) / 24.0)
+        else:
+            # Exact CGF mode: chunk along S_q so prefill scratch stays bounded.
+            q_abs = mx.abs(queries.astype(mx.float32)) * (0.5 * s)  # [B, H_q, S_q, D]
+            q_abs_g = q_abs.reshape(B, H_kv, n_rep, S_q, D)
+            d_exp = delta[:, :, None, None, :, :]  # [B, H_kv, 1, 1, G, D]
+            chunk_q = 16
+            if S_q <= chunk_q:
+                alpha = q_abs_g[:, :, :, :, None, :] * d_exp
+                b_group = mx.sum(self._exact_log_sinhc(alpha), axis=-1).reshape(B, H_q, S_q, G)
+            else:
+                parts = []
+                for start in range(0, S_q, chunk_q):
+                    end = min(start + chunk_q, S_q)
+                    alpha = q_abs_g[:, :, :, start:end, None, :] * d_exp
+                    parts.append(
+                        mx.sum(self._exact_log_sinhc(alpha), axis=-1).reshape(
+                            B, H_q, end - start, G
+                        )
+                    )
+                b_group = mx.concatenate(parts, axis=2)
+
+        gs = self._group_size
+        n_quant = G * gs
+        neg_b_quant = mx.broadcast_to(-b_group[..., None], (B, H_q, S_q, G, gs)).reshape(
+            B, H_q, S_q, n_quant
+        )
+
+        n_res = self.offset - n_quant
+        if n_res > 0:
+            zeros = mx.zeros((B, H_q, S_q, n_res), dtype=mx.float32)
+            bias = mx.concatenate([neg_b_quant, zeros], axis=-1)
+        else:
+            bias = neg_b_quant
+
+        if queries.dtype == mx.float16:
+            # Keep finite in float16 so an extreme outlier never overflows to -inf.
+            bias = mx.maximum(bias, -65000.0)
+        return bias.astype(queries.dtype)
+
+    @property
+    def state(self) -> Any:
+        """Return cache arrays for MLX evaluation and state restoration.
+
+        When ``kivi_bias_correction=False`` this delegates directly to the
+        parent ``mlx_lm`` ``KVCache.state`` for full backwards compatibility.
+        When enabled, ``_k_scales`` is included so ``mx.eval([c.state ...])``
+        materializes scales between prefill chunks and ``dst.state = src.state``
+        restores both tensors and per-group step sizes consistently.
+        """
+        if not self._bias_correction:
+            return super().state
+        return (self.keys, self.values, self.offset, self._k_scales)
+
+    @state.setter
+    def state(self, v: Any) -> None:
+        if len(v) == 4:
+            keys, values, offset, k_scales = v
+            self.keys = keys
+            self.values = values
+            self.offset = int(offset)
+            self._k_scales = k_scales
+            self._n_quantized = (
+                int(k_scales.shape[2]) * self._group_size if k_scales is not None else 0
+            )
+            if keys is not None:
+                self._shape_bhd = (int(keys.shape[0]), int(keys.shape[1]), int(keys.shape[3]))
+        else:
+            super(KIVIKVCache, type(self)).state.fset(self, v)
+            self._k_scales = None
+            self._n_quantized = 0
+            if self.keys is not None:
+                self._shape_bhd = (
+                    int(self.keys.shape[0]),
+                    int(self.keys.shape[1]),
+                    int(self.keys.shape[3]),
+                )
 
     def _rollback_frontier(self, new_offset: int) -> int:
         """Pull the quantization frontier back to ``new_offset`` after a trim.
@@ -278,6 +471,14 @@ class KIVIKVCache(_MLXKVCache):
         new_nq = min(self._n_quantized, (max(new_offset, 0) // gs) * gs)
         n_rolled = self._n_quantized - new_nq
         self._n_quantized = new_nq
+        if n_rolled > 0 and self._k_scales is not None:
+            if new_nq == 0:
+                self._k_scales = None
+            else:
+                g_keep = new_nq // gs
+                # Detach slice so trimmed buffers are not pinned in memory.
+                s = self._k_scales[:, :, :g_keep, :]
+                self._k_scales = mx.subtract(s, mx.zeros((), dtype=s.dtype))
         return n_rolled
 
     def _rollback_bytes(self, n_tokens: int, n_rolled: int) -> None:

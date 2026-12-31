@@ -49,6 +49,12 @@ class KIVIOptions:
 
     kivi_group_size: int = 32  # min/max group size (KIVI default 32)
     kivi_packed_storage: bool = False  # store packed codes (method="kivi" only)
+    kivi_bias_correction: bool = (
+        False  # Tuncer et al. (2026) RTN key attention-score bias correction
+    )
+    kivi_bias_correction_mode: Literal["taylor", "exact"] = (
+        "taylor"  # "taylor" (2nd-order fast) | "exact" (CGF log(sinh(a)/a))
+    )
 
 
 @dataclass

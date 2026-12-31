@@ -267,6 +267,12 @@ class KIVIPackedKVCache(KIVIKVCache):
         self._v_tail = self._detach(v_tail[:, :, :keep])
         return n
 
+    def _get_key_scales(self) -> Any:
+        """Derive per-group key step sizes ``Δ`` directly from packed min/max."""
+        if self._k_min is None or self._k_max is None:
+            return None
+        return (self._k_max.astype(mx.float32) - self._k_min.astype(mx.float32)) / self._levels
+
     def empty(self) -> bool:
         return self._k_tail is None
 
@@ -294,6 +300,14 @@ class KIVIPackedKVCache(KIVIKVCache):
     def state(self, v: Any) -> None:
         for name, value in zip(self._STATE_FIELDS, v, strict=True):
             setattr(self, name, value)
+        self._n_quantized = (
+            int(self._k_min.shape[2]) * self._group_size if self._k_min is not None else 0
+        )
+        tail_len = int(self._k_tail.shape[2]) if self._k_tail is not None else 0
+        self.offset = self._n_quantized + tail_len
+        ref = self._k_tail if self._k_tail is not None else self._k_min
+        if ref is not None:
+            self._shape_bhd = (int(ref.shape[0]), int(ref.shape[1]), int(ref.shape[3]))
 
     # Batching and mlx_lm's own re-quantization both read the fp16
     # ``keys``/``values`` this cache does not have.  Raising AttributeError

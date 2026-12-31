@@ -272,6 +272,8 @@ _FIELD_TO_OPTIONS_CLASS: dict[str, str] = {
     "residual_length": "VecInferOptions",
     "kivi_group_size": "KIVIOptions",
     "kivi_packed_storage": "KIVIOptions",
+    "kivi_bias_correction": "KIVIOptions",
+    "kivi_bias_correction_mode": "KIVIOptions",
     "svdq_rank": "SVDqOptions",
     "svdq_energy_threshold": "SVDqOptions",
     "svdq_bit_schedule": "SVDqOptions",
@@ -554,6 +556,12 @@ class KVCacheConfig:
     # writing rounded fp16 back (KIVIPackedKVCache).  Same output bit for bit,
     # less resident cache memory, slower decode.
     kivi_packed_storage: bool = False
+    # method="kivi" only (#1059): subtract the analytical softmax bias induced
+    # by RTN key quantization (Tuncer et al., 2026, arXiv:2605.26266).
+    # Requires patch_mlx_lm_for_fused_sdpa() during mlx_lm model calls so the
+    # SDPA dispatcher queries cache.attention_bias(queries, scale).
+    kivi_bias_correction: bool = False
+    kivi_bias_correction_mode: Literal["taylor", "exact"] = "taylor"
     # --- SVDq configuration (sub-2-bit key compression via offline SVD) --
     svdq_rank: int | None = None  # explicit rank; None → energy threshold
     svdq_energy_threshold: float = 0.95  # fraction of singular value energy to retain
@@ -1052,6 +1060,11 @@ class KVCacheFactory:
                     f"method='kivi', not {config.method!r}."
                 )
             module_name, class_name = _KIVI_PACKED_CLASS
+        if config.kivi_bias_correction and config.method != "kivi":
+            raise QuantizerConfigError(
+                "KVCacheFactory: kivi_bias_correction=True is only supported for "
+                f"method='kivi', not {config.method!r}."
+            )
         cache_cls = getattr(importlib.import_module(module_name), class_name)
         cache: KVCache | _MLXKVCache = cache_cls(config)
 
