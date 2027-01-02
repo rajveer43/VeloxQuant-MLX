@@ -9,15 +9,13 @@ Design:
         1. Compute per-channel variance of the incoming key batch K ∈ R^{S×D}.
         2. Rank channels by variance; route top-hi_fraction to hi_bit,
            remainder to lo_bit asymmetric group quantization.
-        3. Initialise running accumulators: key_sum [H, D] and key_sq_sum [H, D]
-           from the prefill batch so decode steps can update them incrementally.
-        4. Reconstruct fp16 keys and pass to the underlying mlx_lm KVCache.
+        3. Reconstruct keys and store them in the input dtype.
+        4. Accumulate per-sequence sums and sums of squares [B, H, D].
 
-    Decode (subsequent calls, S == 1 per step):
-        1. Update running accumulators with the new key token.
-        2. Re-derive channel ranking from updated accumulators.
-        3. Quantize the new key at the mixed-precision assignment.
-        4. Reconstruct fp16 and forward to underlying KVCache.
+    Subsequent calls:
+        1. Rank channels by the mean of the previous per-sequence variances
+           for each head. A single-token call has no range to quantize.
+        2. Update the statistics from the keys written to the cache.
 
     Values are left at fp16 throughout (Kitty is a key-only method).
 
@@ -70,9 +68,9 @@ class KittyKVCache(_MLXKVCache):
         self._lo_bit: int = int(getattr(config, "kitty_lo_bit", 2))
         self._group_size: int = int(getattr(config, "kitty_group_size", 32))
 
-        # Running accumulators per head — shape [H, D], initialised at prefill
-        self._key_sum: mx.array | None = None  # [H, D] fp32
-        self._key_sq_sum: mx.array | None = None  # [H, D] fp32
+        # Keep each sequence separate until its channel variance is known.
+        self._key_sum: mx.array | None = None  # [B, H, D] fp32
+        self._key_sq_sum: mx.array | None = None  # [B, H, D] fp32
         self._n_keys: int = 0  # total tokens accumulated
 
         # Byte accounting
@@ -93,7 +91,7 @@ class KittyKVCache(_MLXKVCache):
 
         Uses per-head variance accumulated in self._key_sum / self._key_sq_sum.
         On first call (prefill), ranking is derived directly from the batch.
-        On decode calls, uses running statistics updated before this call.
+        Later calls share a per-head ranking derived from the stored keys.
         """
         B, H, S, D = keys.shape
         flat = keys.reshape(B * H, S, D)
@@ -102,10 +100,10 @@ class KittyKVCache(_MLXKVCache):
             # Prefill: rank from the batch itself, per (b,h) row.
             variance = mx.var(flat.astype(mx.float32), axis=1)  # [B*H, D]
         else:
-            # Decode: rank from running variance, broadcast per-head stats over B.
-            var_h = compute_running_variance(
-                self._key_sum, self._key_sq_sum, self._n_keys
-            )  # [H, D]
+            # Averaging keys before squaring cancels opposite fluctuations.
+            # Pooling moments would also count differences between sequence means.
+            per_seq = compute_running_variance(self._key_sum, self._key_sq_sum, self._n_keys)
+            var_h = mx.mean(per_seq, axis=0)  # [H, D]
             variance = mx.broadcast_to(var_h[None, :, :], (B, H, D)).reshape(B * H, D)
 
         hi_mask = hi_mask_from_variance_batched(variance, self._hi_fraction)  # [B*H, D]
@@ -118,14 +116,23 @@ class KittyKVCache(_MLXKVCache):
         )
         return out.reshape(B, H, S, D)
 
+    @staticmethod
+    def _moments(keys: mx.array) -> tuple[mx.array, mx.array]:
+        """Sum over tokens only, for both append and trim."""
+        k32 = keys.astype(mx.float32)
+        return mx.sum(k32, axis=2), mx.sum(k32 * k32, axis=2)
+
+    def _ensure_sequence_moments(self) -> None:
+        # Pre-change prompt caches store [H, D] moments of the batch mean.
+        # Recover the lost batch dimension once, from the live prefix only.
+        if self._key_sum is not None and self._key_sum.ndim == 2:
+            assert self.keys is not None
+            self._key_sum, self._key_sq_sum = self._moments(self.keys[:, :, : self.offset])
+            mx.eval(self._key_sum, self._key_sq_sum)
+
     def _update_accumulators(self, keys: mx.array) -> None:
         """Update running key_sum and key_sq_sum from incoming keys [B, H, S, D]."""
-        B, H, S, D = keys.shape
-        k32 = keys.astype(mx.float32)
-        # Average over batch dimension; sum over sequence
-        k_mean_b = mx.mean(k32, axis=0)  # [H, S, D]
-        new_sum = mx.sum(k_mean_b, axis=1)  # [H, D]
-        new_sq_sum = mx.sum(k_mean_b * k_mean_b, axis=1)  # [H, D]
+        new_sum, new_sq_sum = self._moments(keys)
         mx.eval(new_sum, new_sq_sum)
 
         if self._key_sum is None:
@@ -136,7 +143,7 @@ class KittyKVCache(_MLXKVCache):
             self._key_sq_sum = self._key_sq_sum + new_sq_sum
             mx.eval(self._key_sum, self._key_sq_sum)
 
-        self._n_keys += S
+        self._n_keys += keys.shape[2]
 
     # ------------------------------------------------------------------
     # mlx_lm protocol
@@ -145,15 +152,13 @@ class KittyKVCache(_MLXKVCache):
         """Rank key channels by running variance, mixed-bit quantize the top-hi_fraction at hi_bit and the rest at lo_bit; values pass through fp16 unchanged."""
         B, H, S, D = keys.shape
 
-        # Quantize using current statistics (prefill: _n_keys == 0 → batch variance)
-        k_out = self._quantize_keys(keys)
-
-        # Update running accumulators with the (fp16) quantized keys so that
-        # decode steps see the same distribution as what was stored.
+        self._ensure_sequence_moments()
+        # trim() subtracts moments of the stored keys, including any dtype rounding.
+        k_out = self._quantize_keys(keys).astype(keys.dtype)
         self._update_accumulators(k_out)
 
         self._account_bytes(B, H, S, D)
-        return super().update_and_fetch(k_out.astype(keys.dtype), values)
+        return super().update_and_fetch(k_out, values)
 
     def _account_bytes(self, B: int, H: int, S: int, D: int) -> None:
         self._call_tokens.append(S)
@@ -236,9 +241,10 @@ class KittyKVCache(_MLXKVCache):
                 self._key_sum = self._key_sq_sum = None
                 self._n_keys = 0
             else:
-                g32 = mx.mean(gone.astype(mx.float32), axis=0)  # [H, n, D]
-                self._key_sum = self._key_sum - mx.sum(g32, axis=1)
-                self._key_sq_sum = self._key_sq_sum - mx.sum(g32 * g32, axis=1)
+                self._ensure_sequence_moments()
+                gone_sum, gone_sq_sum = self._moments(gone)
+                self._key_sum = self._key_sum - gone_sum
+                self._key_sq_sum = self._key_sq_sum - gone_sq_sum
                 mx.eval(self._key_sum, self._key_sq_sum)
                 self._n_keys -= trimmed
             self._compressed_key_bytes = max(

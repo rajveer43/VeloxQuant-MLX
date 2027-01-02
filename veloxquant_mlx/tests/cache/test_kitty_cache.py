@@ -381,3 +381,75 @@ def test_trim_decode_only_rows_returns_to_prefill_accounting():
         )
     cache.trim(3)
     assert cache.compressed_key_bytes == base
+
+
+def test_chunk_ranks_by_within_sequence_variance():
+    # The first 16 channels vary in opposite directions across the two rows.
+    # The next 16 have large offsets but no within-row variance. The rest
+    # move together with much smaller amplitude.
+    cache = KittyKVCache(_make_cfg())
+    prefix = np.zeros((2, 1, 32, 64), dtype=np.float16)
+    sign = np.array([1, -1], dtype=np.float16).reshape(2, 1, 1, 1)
+    wave = np.tile([1, -1], 16).astype(np.float16).reshape(1, 1, 32, 1)
+    prefix[..., :16] = 4 * sign * wave
+    prefix[..., 16:32] = 16 * sign
+    prefix[..., 32:] = wave
+    cache.update_and_fetch(mx.array(prefix), mx.array(prefix))
+
+    chunk = _keys(B=2, H=1, S=32, seed=7)
+    actual, _ = cache.update_and_fetch(chunk, chunk)
+    for row in range(2):
+        expected = quantize_mixed_channels(chunk[row, 0], list(range(16)), list(range(16, 64)))
+        assert mx.array_equal(actual[row, 0, 32:], expected).item()
+
+
+@pytest.mark.parametrize("batch", [1, 3])
+def test_chunk_ranking_after_partial_trim(batch, monkeypatch):
+    from veloxquant_mlx.cache import kitty_cache
+
+    cache = KittyKVCache(_make_cfg())
+    for i, length in enumerate((32, 16, 1)):
+        keys = _keys(B=batch, S=length, seed=i).astype(mx.bfloat16)
+        cache.update_and_fetch(keys, keys)
+    assert cache.trim(7) == 7
+    kept = cache.keys[:, :, : cache.offset].astype(mx.float32)
+    expected = mx.mean(mx.var(kept, axis=2), axis=0)
+    expected = mx.broadcast_to(expected, (batch, 2, 64)).reshape(batch * 2, 64)
+    captured = []
+    rank = kitty_cache.hi_mask_from_variance_batched
+
+    def capture(variance, fraction):
+        captured.append(variance)
+        return rank(variance, fraction)
+
+    monkeypatch.setattr(kitty_cache, "hi_mask_from_variance_batched", capture)
+    chunk = _keys(B=batch, S=16, seed=3).astype(mx.bfloat16)
+    cache.update_and_fetch(chunk, chunk)
+    np.testing.assert_allclose(np.array(captured[0]), np.array(expected), rtol=1e-5, atol=1e-6)
+
+
+@pytest.mark.parametrize("discard", [0, 7])
+def test_kitty_resumes_pre_change_prompt_cache(tmp_path, discard):
+    from veloxquant_mlx.cache.persistence import load_prompt_cache, save_prompt_cache
+
+    cache = KittyKVCache(_make_cfg())
+    prefix = _keys(B=3, S=49)
+    stored, _ = cache.update_and_fetch(prefix, prefix)
+    # Leave stale rows past the offset. The rebuild must ignore them.
+    assert cache.trim(9) == 9
+    stored = stored[:, :, :40]
+    # Older snapshots stored only moments of the batch-mean key.
+    pooled = mx.mean(stored.astype(mx.float32), axis=0)
+    cache._key_sum = mx.sum(pooled, axis=1)
+    cache._key_sq_sum = mx.sum(pooled * pooled, axis=1)
+    path = tmp_path / "kitty.safetensors"
+    save_prompt_cache(path, [cache])
+    (resumed,) = load_prompt_cache(path)
+
+    if discard:
+        assert resumed.trim(discard) == discard
+    chunk = _keys(B=3, S=16, seed=9)
+    kept, _ = resumed.update_and_fetch(chunk, chunk)
+    expected = mx.var(kept.astype(mx.float32), axis=2)
+    actual = compute_running_variance(resumed._key_sum, resumed._key_sq_sum, resumed._n_keys)
+    np.testing.assert_allclose(np.array(actual), np.array(expected), rtol=1e-5, atol=1e-6)
