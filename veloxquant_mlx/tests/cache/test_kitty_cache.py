@@ -398,8 +398,9 @@ def test_chunk_ranks_by_within_sequence_variance():
 
     chunk = _keys(B=2, H=1, S=32, seed=7)
     actual, _ = cache.update_and_fetch(chunk, chunk)
-    expected = quantize_mixed_channels(chunk[0, 0], list(range(16)), list(range(16, 64)))
-    assert mx.array_equal(actual[0, 0, 32:], expected).item()
+    for row in range(2):
+        expected = quantize_mixed_channels(chunk[row, 0], list(range(16)), list(range(16, 64)))
+        assert mx.array_equal(actual[row, 0, 32:], expected).item()
 
 
 @pytest.mark.parametrize("batch", [1, 3])
@@ -434,6 +435,9 @@ def test_kitty_resumes_pre_change_prompt_cache(tmp_path, discard):
     cache = KittyKVCache(_make_cfg())
     prefix = _keys(B=3, S=49)
     stored, _ = cache.update_and_fetch(prefix, prefix)
+    # Leave stale rows past the offset. The rebuild must ignore them.
+    assert cache.trim(9) == 9
+    stored = stored[:, :, :40]
     # Older snapshots stored only moments of the batch-mean key.
     pooled = mx.mean(stored.astype(mx.float32), axis=0)
     cache._key_sum = mx.sum(pooled, axis=1)

@@ -61,29 +61,23 @@ Not all key channels carry equal information. Channels with high variance across
 
 When the first batch of keys arrives (shape `[B, H, S, D]`):
 
-1. **Rank channels by variance.** For each attention head `h`, compute per-channel variance across the sequence axis:
-
-   `σ²_j = Var(K_h[:, j])  for j in [0, D)`
+1. **Rank channels by variance.** For each sequence and head, compute each channel's variance across the incoming tokens.
 
 2. **Split into hi/lo channel sets.** Top `hi_fraction × D` channels (by σ²) → 4-bit. Remaining → 2-bit.
 
 3. **Quantize each set.** Asymmetric min/max group quantization with `group_size` tokens per group, independently per channel set.
 
-4. **Reconstruct fp16 keys** and forward to the underlying `mlx_lm` KVCache.
+4. **Reconstruct the keys** in FP16 and cast them back to the input dtype for storage.
 
-5. **Initialise running accumulators** `key_sum [H, D]` and `key_sq_sum [H, D]` from the prefill batch for use in decode steps.
+5. **Initialise the running statistics.** Sum the stored keys and their squares over the token axis. Both FP32 accumulators, `_key_sum` and `_key_sq_sum`, have shape `[B, H, D]`.
 
 ### Decode phase
 
-For each new single-token key (`S=1`):
+For each subsequent call, including later prefill chunks, Kitty ranks channels **before** updating the statistics.
 
-1. **Update running accumulators** with the incoming key.
-2. **Re-derive channel ranking** from updated running variance:
-
-   `σ²_j ≈ (Σ k_j²) / n − ((Σ k_j) / n)²`
-
-3. **Quantize** the new key at the updated mixed-precision assignment.
-4. **Reconstruct fp16** and pass to the underlying cache.
+1. For each sequence and head, compute each channel's variance over the `n` stored tokens as `sum_sq / n − (sum / n)²`. Average the variances across sequences to get one ranking per head. This excludes differences between sequence means.
+2. Apply the shared ranking to the incoming chunk. For a single token (`S = 1`), each channel's minimum equals its maximum, so both bit widths reconstruct the FP16 key exactly.
+3. Add the stored keys and their squares to the per-sequence accumulators for the next call.
 
 ### Effective bit-width
 
@@ -138,9 +132,9 @@ Key bandwidth reduction vs fp16: `16 / 2.5 = 6.4×`
 
 VeloxQuant-MLX's implementation differs from the paper in two ways, both documented here:
 
-1. **Online channel ranking (vs. offline calibration).** The paper optionally pre-computes channel sensitivity from a calibration corpus. We compute it online from the incoming key tensor — simpler, zero-setup, and competitive for keys with stable inter-channel variance ordering across contexts.
+1. **Online channel ranking (vs. offline calibration).** The paper optionally pre-computes channel sensitivity from a calibration corpus. Kitty uses the incoming keys on the first call and the stored prefix on later calls.
 
-2. **Running variance accumulator.** During decode, channel rankings are updated incrementally using Welford-style sum/sum-of-squares accumulators instead of recomputing variance from scratch per step. This is O(D) per step instead of O(S·D).
+2. **Running variance accumulator.** The sums and sums of squares let Kitty compute variance in O(D) per sequence and head without rescanning the stored prefix.
 
 **Not implemented:** cross-layer sensitivity sharing (breaks single-wrapper contract); static calibration path (deferred — requires offline corpus).
 
